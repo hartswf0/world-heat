@@ -1,0 +1,122 @@
+[
+  {
+    "title": "'Person' == Light-skinned, Western Man, and Sexualization of Women of Color: Stereotypes in Stable Diffusion",
+    "status": "not_found",
+    "best": null,
+    "attempts": [
+      {
+        "source": "crossref",
+        "status": "error",
+        "error": "HTTPSConnectionPool(host='api.crossref.org', port=443): Max retries exceeded with url: /works?query.bibliographic=%27Person%27+%3D%3D+Light-skinned%2C+Western+Man%2C+and+Sexualization+of+Women+of+Color%3A+Stereotypes+in+Stable+Diffusion&rows=1&filter=from-pub-date%3A2023-01-01%2Cuntil-pub-date%3A2023-12-31 (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x1040448d0>: Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'))"
+      },
+      {
+        "source": "openalex",
+        "status": "error",
+        "error": "HTTPSConnectionPool(host='api.openalex.org', port=443): Max retries exceeded with url: /works?filter=title.search%3A%27Person%27+%3D%3D+Light-skinned%2C+Western+Man%2C+and+Sexualization+of+Women+of+Color%3A+Stereotypes+in+Stable+Diffusion%2Cpublication_year%3A2023&per-page=1 (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x1040451d0>: Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'))"
+      },
+      {
+        "source": "semantic",
+        "status": "error",
+        "error": "HTTPSConnectionPool(host='api.semanticscholar.org', port=443): Max retries exceeded with url: /graph/v1/paper/search?query=%27Person%27+%3D%3D+Light-skinned%2C+Western+Man%2C+and+Sexualization+of+Women+of+Color%3A+Stereotypes+in+Stable+Diffusion&limit=1&fields=title%2Cyear%2Cdoi%2Cvenue&year=2023 (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x104045690>: Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'))"
+      }
+    ],
+    "query_year": "2023",
+    "venue": "Conference on Empirical Methods in Natural Language Processing, 2023"
+  },
+  {
+    "title": "'Too much alignment; not enough culture': Re-balancing cultural alignment practices in LLMs",
+    "status": "not_found",
+    "best": null,
+    "attempts": [
+      {
+        "source": "crossref",
+        "status": "error",
+        "error": "HTTPSConnectionPool(host='api.crossref.org', port=443): Max retries exceeded with url: /works?query.bibliographic=%27Too+much+alignment%3B+not+enough+culture%27%3A+Re-balancing+cultural+alignment+practices+in+LLMs&rows=1&filter=from-pub-date%3A2025-01-01%2Cuntil-pub-date%3A2025-12-31 (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x104045f50>: Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'))"
+      },
+      {
+        "source": "openalex",
+        "status": "error",
+        "error": "HTTPSConnectionPool(host='api.openalex.org', port=443): Max retries exceeded with url: /works?filter=title.search%3A%27Too+much+alignment%3B+not+enough+culture%27%3A+Re-balancing+cultural+alignment+practices+in+LLMs%2Cpublication_year%3A2025&per-page=1 (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x104046290>: Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'))"
+      },
+      {
+        "source": "semantic",
+        "status": "error",
+        "error": "HTTPSConnectionPool(host='api.semanticscholar.org', port=443): Max retries exceeded with url: /graph/v1/paper/search?query=%27Too+much+alignment%3B+not+enough+culture%27%3A+Re-balancing+cultural+alignment+practices+in+LLMs&limit=1&fields=title%2Cyear%2Cdoi%2Cvenue&year=2025 (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x104045ad0>: Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'))"
+      }
+    ],
+    "query_year": "2025",
+    "venue": "arXiv.org, 2025"
+  },
+  {
+    "title": "\u201cPlatform Realism\u201d. AI Image Synthesis and the Rise of Generic Visual Content",
+    "status": "not_found",
+    "best": null,
+    "attempts": [
+      {
+        "source": "crossref",
+        "status": "error",
+        "error": "HTTPSConnectionPool(host='api.crossref.org', port=443): Max retries exceeded with url: /works?query.bibliographic=%E2%80%9CPlatform+Realism%E2%80%9D.+AI+Image+Synthesis+and+the+Rise+of+Generic+Visual+Content&rows=1&filter=from-pub-date%3A2025-01-01%2Cuntil-pub-date%3A2025-12-31 (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x104046810>: Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'))"
+      },
+      {
+        "source": "openalex",
+        "status": "error",
+        "error": "HTTPSConnectionPool(host='api.openalex.org', port=443): Max retries exceeded with url: /works?filter=title.search%3A%E2%80%9CPlatform+Realism%E2%80%9D.+AI+Image+Synthesis+and+the+Rise+of+Generic+Visual+Content%2Cpublication_year%3A2025&per-page=1 (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x104046090>: Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'))"
+      },
+      {
+        "source": "semantic",
+        "status": "error",
+        "error": "HTTPSConnectionPool(host='api.semanticscholar.org', port=443): Max retries exceeded with url: /graph/v1/paper/search?query=%E2%80%9CPlatform+Realism%E2%80%9D.+AI+Image+Synthesis+and+the+Rise+of+Generic+Visual+Content&limit=1&fields=title%2Cyear%2Cdoi%2Cvenue&year=2025 (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x104046b50>: Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'))"
+      }
+    ],
+    "query_year": "2025",
+    "venue": "Transbordeur, 2025"
+  },
+  {
+    "title": "3DALL-E: Integrating Text-to-Image AI in 3D Design Workflows",
+    "status": "not_found",
+    "best": null,
+    "attempts": [
+      {
+        "source": "crossref",
+        "status": "error",
+        "error": "HTTPSConnectionPool(host='api.crossref.org', port=443): Max retries exceeded with url: /works?query.bibliographic=3DALL-E%3A+Integrating+Text-to-Image+AI+in+3D+Design+Workflows&rows=1&filter=from-pub-date%3A2022-01-01%2Cuntil-pub-date%3A2022-12-31 (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x104045fd0>: Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'))"
+      },
+      {
+        "source": "openalex",
+        "status": "error",
+        "error": "HTTPSConnectionPool(host='api.openalex.org', port=443): Max retries exceeded with url: /works?filter=title.search%3A3DALL-E%3A+Integrating+Text-to-Image+AI+in+3D+Design+Workflows%2Cpublication_year%3A2022&per-page=1 (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x104046390>: Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'))"
+      },
+      {
+        "source": "semantic",
+        "status": "error",
+        "error": "HTTPSConnectionPool(host='api.semanticscholar.org', port=443): Max retries exceeded with url: /graph/v1/paper/search?query=3DALL-E%3A+Integrating+Text-to-Image+AI+in+3D+Design+Workflows&limit=1&fields=title%2Cyear%2Cdoi%2Cvenue&year=2022 (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x104045c10>: Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'))"
+      }
+    ],
+    "query_year": "2022",
+    "venue": "Conference on Designing Interactive Systems, 2022"
+  },
+  {
+    "title": "A Comprehensive Survey on World Models for Embodied AI",
+    "status": "not_found",
+    "best": null,
+    "attempts": [
+      {
+        "source": "crossref",
+        "status": "error",
+        "error": "HTTPSConnectionPool(host='api.crossref.org', port=443): Max retries exceeded with url: /works?query.bibliographic=A+Comprehensive+Survey+on+World+Models+for+Embodied+AI&rows=1&filter=from-pub-date%3A2025-01-01%2Cuntil-pub-date%3A2025-12-31 (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x1040473d0>: Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'))"
+      },
+      {
+        "source": "openalex",
+        "status": "error",
+        "error": "HTTPSConnectionPool(host='api.openalex.org', port=443): Max retries exceeded with url: /works?filter=title.search%3AA+Comprehensive+Survey+on+World+Models+for+Embodied+AI%2Cpublication_year%3A2025&per-page=1 (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x1040476d0>: Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'))"
+      },
+      {
+        "source": "semantic",
+        "status": "error",
+        "error": "HTTPSConnectionPool(host='api.semanticscholar.org', port=443): Max retries exceeded with url: /graph/v1/paper/search?query=A+Comprehensive+Survey+on+World+Models+for+Embodied+AI&limit=1&fields=title%2Cyear%2Cdoi%2Cvenue&year=2025 (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x104045d90>: Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'))"
+      }
+    ],
+    "query_year": "2025",
+    "venue": "arXiv.org, 2025"
+  }
+]

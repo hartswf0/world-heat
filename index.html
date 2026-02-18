@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WORLD_HEAT Bibliographic Hub</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #171c27;
+      --surface-soft: #1f2634;
+      --text: #f8f9fb;
+      --text-muted: #9aa2b3;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.15);
+      --border: #2f3544;
+      font-family: "Inter", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #05070a, #111827 70%);
+      color: var(--text);
+      padding: 24px;
+    }
+    h1 { font-size: clamp(1.8rem, 3vw, 2.5rem); margin-bottom: 4px; }
+    p { color: var(--text-muted); margin-top: 0; margin-bottom: 16px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+    }
+    .card strong {
+      display: inline-block;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .card small {
+      color: var(--text-muted);
+    }
+    .summary {
+      margin-bottom: 10px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .pillar {
+      flex: 1;
+      min-width: 220px;
+      padding: 18px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    .pillar h2 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+    .pillar span {
+      color: var(--accent);
+      font-size: 2rem;
+      font-weight: 600;
+    }
+    .list-title {
+      font-size: 1rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .counts {
+      margin-top: 24px;
+      padding: 18px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .counts ul {
+      list-style: none;
+      padding-left: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .counts li {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 4px;
+    }
+    .counts li:last-child { border-bottom: none; }
+    .tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+    footer {
+      margin-top: 48px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>WORLD_HEAT Bibliography Hub</h1>
+    <p>A single landing page for the project's bibliographic explorers and their underlying data sources. Every link below opens one of the curated interfaces (bil/helt/poml/diff, etc.), while the dataset section points to the raw exports.</p>
+  </header>
+  <div class="summary">
+    <div class="pillar">
+      <div class="list-title">Interface count</div>
+      <span id="appCount">0</span>
+      <p style="margin:8px 0 0;">Active viewers + tools</p>
+    </div>
+    <div class="pillar">
+      <div class="list-title">Data sources</div>
+      <span id="dataCount">0</span>
+      <p style="margin:8px 0 0;">BibTeX / JSON exports</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="list-title">Applications</div>
+    <div class="grid" id="appGrid"></div>
+  </section>
+
+  <section>
+    <div class="list-title">Raw Data</div>
+    <div class="grid" id="dataGrid"></div>
+  </section>
+
+  <section class="counts">
+    <div class="list-title">Entry counts (auto-detected)</div>
+    <ul id="countList"></ul>
+  </section>
+
+  <footer>Generated on demand · WORLD_HEAT</footer>
+
+  <script>
+    const APPS = [
+      { label: 'helt.html', title: 'Verified Papers Journal', desc: 'Essay-like reader with stateless filters and BibTeX copies.', path: 'helt.html' },
+      { label: 'bil.html', title: 'BibTeX Mobile IDE', desc: 'Editable list for exploring, tagging, and exporting bibliography with iframe previews.', path: 'bil.html' },
+      { label: 'poml-ide.html', title: 'POML IDE / Prompt Composer', desc: 'World-building prompt environment that should hook into bibliographic resources.', path: 'poml-ide.html' },
+      { label: 'diff_ide.html', title: 'Diff IDE', desc: 'Multi-column diff explorer (needs styling and scripting fixes noted earlier).', path: 'diff_ide.html' },
+      { label: 'diff_viewer.html', title: 'Diff Viewer', desc: 'Simple compare view for BibTeX text segments.', path: 'diff_viewer.html' },
+      { label: 'epir.html', title: 'EPIR / Emergent Practice', desc: 'Experimental interface; keep for archival context.', path: 'epir.html' }
+    ];
+    const DATASETS = [
+      { label: 'g.txt', desc: 'DeepSeek annotated export (raw text).', path: 'g.txt' },
+      { label: 'bibliography_generated.bib', desc: 'Programmatically generated list.', path: 'bibliography_generated.bib' },
+      { label: 'bibliography_final.bib', desc: 'Final curated BibTeX set.', path: 'bibliography_final.bib' },
+      { label: 'deepseek_bibtex_20260218_b8692d.txt', desc: 'Canonical DeepSeek dump (includes formatting)', path: 'deepseek_bibtex_20260218_b8692d.txt' },
+      { label: 'bibliography_sanity_report.json', desc: 'Sanity check output (statuses per title).', path: 'bibliography_sanity_report.json' }
+    ];
+
+    function renderCards(listId, items, linkable = true) {
+      const container = document.getElementById(listId);
+      container.innerHTML = '';
+      items.forEach(item => {
+        const card = document.createElement(linkable ? 'a' : 'div');
+        if(linkable){
+          card.href = item.path;
+          card.target = '_blank';
+          card.rel = 'noreferrer';
+        }
+        card.className = 'card';
+        card.innerHTML = `
+          <strong>${item.label}</strong>
+          <p style="font-size:1.2rem;margin:0;">${item.title || item.label.replace('.bib','')}</p>
+          <small>${item.desc}</small>
+        `;
+        container.appendChild(card);
+      });
+      document.getElementById('appCount').textContent = APPS.length;
+      document.getElementById('dataCount').textContent = DATASETS.length;
+    }
+
+    async function countEntriesFrom(path) {
+      try {
+        const res = await fetch(path);
+        if(!res.ok) return null;
+        const text = await res.text();
+        const match = text.match(/@[^\\s{]+/g);
+        return match ? match.length : 0;
+      } catch (err) {
+        console.warn('read failed', path, err);
+        return null;
+      }
+    }
+
+    async function populateCounts() {
+      const list = document.getElementById('countList');
+      list.innerHTML = '<li>Loading counts…</li>';
+      const entries = await Promise.all(DATASETS.map(async dataset => {
+        const count = await countEntriesFrom(dataset.path);
+        return { name: dataset.label, count };
+      }));
+      list.innerHTML = '';
+      entries.forEach(item => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${item.name}</span><span>${item.count !== null ? item.count + ' entries' : 'missing'}</span>`;
+        list.appendChild(li);
+      });
+    }
+
+    renderCards('appGrid', APPS);
+    renderCards('dataGrid', DATASETS);
+    populateCounts();
+  </script>
+</body>
+</html>

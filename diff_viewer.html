@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bibliography Comparison</title>
+  <style>
+    :root {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f1117;
+      color: #f8fafc;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #111827 0%, #0b1220 100%);
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 1rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      letter-spacing: 0.04em;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1rem;
+      justify-content: space-between;
+    }
+    .panel {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 0.75rem;
+      box-shadow: 0 10px 35px rgba(2,6,23,0.6);
+      flex: 1 1 320px;
+      display: flex;
+      flex-direction: column;
+      min-width: 280px;
+      max-height: calc(100vh - 140px);
+    }
+    .panel header {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      background: rgba(30,41,59,0.9);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+    }
+    .panel header small {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.6);
+    }
+    .panel pre {
+      margin: 0;
+      padding: 1rem;
+      overflow: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      background: transparent;
+      white-space: pre-wrap;
+      flex: 1;
+    }
+    .status {
+      display: inline-flex;
+      gap: 0.4rem;
+      align-items: center;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.8);
+    }
+    .status span {
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .status.loading span { background: #fde047; }
+    .status.loaded span { background: #10b981; }
+    .status.error span { background: #ef4444; }
+    @media (max-width: 640px) {
+      main {
+        flex-direction: column;
+      }
+      .panel {
+        max-height: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Bibliography Triangulation</h1>
+  </header>
+  <main>
+    <div class="panel" data-file="g.txt">
+      <header>
+        <span>g.txt</span>
+        <div class="status loading" aria-live="polite"><span></span><small>loading</small></div>
+      </header>
+      <pre id="g-txt">Loading...</pre>
+    </div>
+    <div class="panel" data-file="bibliography_generated.bib">
+      <header>
+        <span>bibliography_generated.bib</span>
+        <div class="status loading" aria-live="polite"><span></span><small>loading</small></div>
+      </header>
+      <pre id="generated">Loading...</pre>
+    </div>
+  </main>
+  <script>
+    const panels = document.querySelectorAll('.panel');
+    panels.forEach(panel => {
+      const path = panel.getAttribute('data-file');
+      const pre = panel.querySelector('pre');
+      const statusEl = panel.querySelector('.status');
+      fetch(path)
+        .then(resp => {
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          return resp.text();
+        })
+        .then(text => {
+          pre.textContent = text;
+          statusEl.className = 'status loaded';
+          statusEl.querySelector('small').textContent = 'loaded';
+        })
+        .catch(err => {
+          pre.textContent = `Failed to load ${path}: ${err.message}`;
+          statusEl.className = 'status error';
+          statusEl.querySelector('small').textContent = 'error';
+        });
+    });
+  </script>
+</body>
+</html>

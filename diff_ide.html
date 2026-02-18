@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bibliography Diff IDE</title>
+  <style>
+    :root {
+      --bg: #05070b;
+      --panel: #111527;
+      --border: rgba(148, 163, 184, 0.35);
+      --text: #f8fafc;
+      --muted: rgba(226, 232, 240, 0.65);
+      --accent: #38bdf8;
+      --accent-strong: #06b6d4;
+      --warn: #fb923c;
+      --success: #22c55e;
+      font-family: 'JetBrains Mono', 'IBM Plex Mono', 'SFMono-Regular', system-ui, sans-serif;
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      justify-content: space-between;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      letter-spacing: 0.08em;
+    }
+    header .metrics {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .header-search {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 6px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.03);
+    }
+    .header-search svg {
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+    }
+    .header-search input {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      width: 200px;
+      min-width: 120px;
+      padding: 6px 0;
+    }
+    .header-search input:focus {
+      outline: none;
+    }
+    header button {
+    header button {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 0.55rem 0.95rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    header button:hover,
+    header button:focus-visible {
+      background: rgba(14,165,233,0.2);
+      border-color: var(--accent);
+    }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(300px, 1.5fr);
+      gap: 0.65rem;
+      padding: 0.9rem;
+      overflow: hidden;
+    }
+    .panel {
+      background: rgba(18,25,44,0.95);
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      padding: 0.75rem;
+      box-shadow: 0 25px 50px rgba(2,6,23,0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+    .sidebar {
+      max-width: 420px;
+      min-width: 220px;
+      gap: 0.75rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .list-segment {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.6rem;
+    }
+    .filters button {
+      flex: 1 1 auto;
+      min-width: 90px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(30,41,59,0.4);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 0.3rem 0.8rem;
+      color: var(--muted);
+    }
+    .filters button.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(14,165,233,0.15);
+    }
+    .entry-list {
+      flex: 1;
+      overflow: auto;
+      overscroll-behavior: contain;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 0.5rem;
+    }
+    .entry-card {
+      border-radius: 0.65rem;
+      padding: 0.65rem 0.95rem;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.86rem;
+      background: rgba(255,255,255,0.03);
+      cursor: pointer;
+      transition: border 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
+    .entry-card:hover {
+      background: rgba(255,255,255,0.1);
+      transform: translateY(-1px);
+    }
+    .entry-card.active {
+      border-color: var(--accent);
+      background: rgba(14,165,233,0.08);
+    }
+    .entry-card small {
+      color: var(--muted);
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .badge {
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .status-only-g { background: rgba(251, 191, 36, 0.15); color: #fde68a; border: 1px solid rgba(251,191,36,0.4); }
+    .status-only-gen { background: rgba(248, 113, 113, 0.15); color: #fecaca; border: 1px solid rgba(248,113,113,0.4); }
+    .status-modified { background: rgba(59, 130, 246, 0.15); color: #bfdbfe; border: 1px solid rgba(59,130,246,0.4); }
+    .status-identical { background: rgba(56, 189, 248, 0.12); color: #bae6fd; border: 1px solid rgba(56,189,248,0.3); }
+    .detail-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      overflow: hidden;
+    }
+    .detail-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .detail-meta strong {
+      font-size: 1rem;
+    }
+    .meta-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .meta-actions button {
+      border-radius: 0.65rem;
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.75rem;
+      background: rgba(15,23,42,0.7);
+      color: var(--text);
+      font-size: 0.8rem;
+    }
+    .split-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.75rem;
+      flex: 1;
+      min-height: 40vh;
+    }
+    .pane {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background: rgba(255,255,255,0.04);
+    }
+    .pane header {
+      padding: 0.6rem 0.9rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pane header span {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .pane .content {
+      padding: 0.8rem;
+      flex: 1;
+      overflow: auto;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .line {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      border-radius: 0.55rem;
+      padding: 0.25rem 0.4rem;
+    }
+    .line span:first-child {
+      flex: 1;
+      font-family: inherit;
+    }
+    .line a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+    .line.diff-added { background: rgba(16, 185, 129, 0.15); }
+    .line.diff-removed { background: rgba(248, 113, 113, 0.15); }
+    .line.diff-identical { background: transparent; }
+    .iframe-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.5rem;
+      min-height: 220px;
+    }
+    .iframe-row header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    #link-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    #link-list button {
+      padding: 0.35rem 0.6rem;
+      border-radius: 0.55rem;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+      font-size: 0.7rem;
+      display: inline-flex;
+      gap: 0.35rem;
+      align-items: center;
+    }
+    #link-list button:hover {
+      border-color: var(--accent);
+    }
+    iframe {
+      width: 100%;
+      flex: 1;
+      border-radius: 0.6rem;
+      border: 1px solid var(--border);
+      min-height: 160px;
+    }
+    .organizer-panel {
+      margin: 1rem;
+      padding: 1rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .organizer-panel h2 {
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.5rem;
+      color: var(--muted);
+    }
+    .organizer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(140px,1fr));
+      gap: 0.5rem;
+    }
+    .organizer-card {
+      padding: 0.6rem 0.8rem;
+      background: rgba(255,255,255,0.02);
+      border-radius: 0.6rem;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .organizer-card span:first-child {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .organizer-card small {
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+    .organizer-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .organizer-pill {
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--dim);
+      cursor: pointer;
+      background: rgba(255,255,255,0.02);
+    }
+    .organizer-pill.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(56,189,248,0.15);
+    }
+    .organizer-panel button {
+      align-self: flex-start;
+      margin-top: 0.4rem;
+      border-radius: 0.6rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      padding: 0.3rem 0.8rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    body.light-mode {
+      --bg: #f5f7ff;
+      --panel: #ffffff;
+      --border: #d1d5db;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      color-scheme: light;
+    }
+    @media (max-width: 720px) {
+      .organizer-panel {
+        margin: 0.75rem;
+      }
+    }
+    @media print {
+      body {
+        background: #fff;
+        color: #111;
+      }
+      header, .filter-tabs, .metrics {
+        display: none;
+      }
+      .panel, .organizer-panel {
+        border: none;
+        box-shadow: none;
+        background: #fff;
+      }
+      .pane .content {
+        max-height: none;
+      }
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .status-copied {
+      border-color: var(--success) !important;
+      color: var(--success) !important;
+    }
+    .status-copied {
+      border-color: var(--success) !important;
+      color: var(--success) !important;
+    }
+    .copy-notice {
+      font-size: 0.75rem;
+      color: var(--warn);
+      margin-left: 0.6rem;
+    }
+    @media (max-width: 960px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        padding: 0.55rem;
+      }
+    }
+    @media (max-width: 640px) {
+      header, main, .panel {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+      }
+      body {
+        font-size: 0.95rem;
+      }
+      .filters button {
+        min-width: 70px;
+        padding: 0.25rem 0.5rem;
+      }
+      .entry-card {
+        font-size: 0.78rem;
+      }
+      .split-view {
+        grid-template-columns: 1fr;
+      }
+      iframe {
+        min-height: 220px;
+      }
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f2f4f8;
+        --panel: #ffffff;
+        --border: rgba(15,23,42,0.1);
+        --text: #0f172a;
+        --muted: rgba(15,23,42,0.6);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Bibliography Diff IDE</h1>
+    <div class="metrics">
+      <span id="metric-total">Loading...</span>
+      <span id="metric-diff">—</span>
+      <span id="metric-only">—</span>
+      <div class="header-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="15" y2="15"/></svg>
+        <input id="global-search" aria-label="Search entries" placeholder="Search entries, authors, urls…" />
+      </div>
+      <button id="export-btn">Export differences</button>
+      <button id="export-json">Export JSON</button>
+      <button id="light-toggle">Light mode</button>
+    </div>
+  </header>
+  <main>
+    <div class="panel sidebar">
+      <div class="filters">
+        <button data-filter="all" class="active">All</button>
+        <button data-filter="modified">Modified</button>
+        <button data-filter="only-g">Only in g</button>
+        <button data-filter="only-gen">Only in generated</button>
+      </div>
+      <div class="list-segment">
+        <div class="entry-list" id="entry-list">Loading entries...</div>
+      </div>
+    </div>
+    <div class="panel detail-panel">
+      <div class="detail-meta">
+        <div>
+          <strong id="selected-key">Select an entry</strong>
+          <div class="status-pill" id="entry-status">Waiting</div>
+        </div>
+      <div class="meta-actions">
+        <button id="copy-g">Copy g entry</button>
+        <button id="copy-gen">Copy generated entry</button>
+        <button id="copy-final">Copy final entry</button>
+      </div>
+      </div>
+      <div class="split-view">
+        <div class="pane" id="pane-g">
+          <header>
+            <span>g.txt</span>
+            <span id="g-count">—</span>
+          </header>
+          <div class="content" id="g-content">Awaiting selection...</div>
+        </div>
+        <div class="pane" id="pane-gen">
+          <header>
+            <span>bibliography_generated.bib</span>
+            <span id="gen-count">—</span>
+          </header>
+          <div class="content" id="gen-content">Awaiting selection...</div>
+        </div>
+        <div class="pane" id="pane-final">
+          <header>
+            <span>bibliography_final.bib</span>
+            <span id="final-count">—</span>
+          </header>
+          <div class="content" id="final-content">Awaiting selection...</div>
+        </div>
+      </div>
+  <div class="iframe-row">
+    <header>
+      <span>URL preview</span>
+      <span id="preview-source">none</span>
+        </header>
+        <div id="link-list"></div>
+        <iframe id="preview" srcdoc=""></iframe>
+    </div>
+  </div>
+</main>
+
+<section class="organizer-panel" aria-label="Organizer tools">
+  <h2>Organizer • Statistics</h2>
+  <div class="organizer-grid">
+    <div class="organizer-card">
+      <span id="stat-identical">0 identical</span>
+      <small>Entries unchanged across g + generated</small>
+    </div>
+    <div class="organizer-card">
+      <span id="stat-modified">0 modified</span>
+      <small>Entries with differences</small>
+    </div>
+    <div class="organizer-card">
+      <span id="stat-only">0 unique</span>
+      <small>Entries exclusive to one source</small>
+    </div>
+    <div class="organizer-card">
+      <span id="stat-urls">0 entries with URLs</span>
+      <small>Click an entry for previews</small>
+    </div>
+  </div>
+  <div class="organizer-list" id="organizer-list"></div>
+  <button id="align-button">Align columns to selected entry</button>
+</section>
+
+  <script>
+    const files = {
+      g: 'g.txt',
+      generated: 'bibliography_generated.bib',
+      final: 'bibliography_final.bib',
+      deepseek: 'deepseek_bibtex_20260218_b8692d.txt'
+    };
+
+    const entryListEl = document.getElementById('entry-list');
+    const exportBtn = document.getElementById('export-btn');
+    const exportJsonBtn = document.getElementById('export-json');
+    const lightToggle = document.getElementById('light-toggle');
+    const globalSearch = document.getElementById('global-search');
+    const statIdentical = document.getElementById('stat-identical');
+    const statModified = document.getElementById('stat-modified');
+    const statOnly = document.getElementById('stat-only');
+    const statUrls = document.getElementById('stat-urls');
+    const organizerList = document.getElementById('organizer-list');
+    const alignButton = document.getElementById('align-button');
+    const metricTotal = document.getElementById('metric-total');
+    const metricDiff = document.getElementById('metric-diff');
+    const metricOnly = document.getElementById('metric-only');
+    const selectedKeyEl = document.getElementById('selected-key');
+    const entryStatusEl = document.getElementById('entry-status');
+    const gContent = document.getElementById('g-content');
+    const genContent = document.getElementById('gen-content');
+    const finalContent = document.getElementById('final-content');
+    const gCountEl = document.getElementById('g-count');
+    const genCountEl = document.getElementById('gen-count');
+    const finalCountEl = document.getElementById('final-count');
+    const linkList = document.getElementById('link-list');
+    const preview = document.getElementById('preview');
+    const previewSource = document.getElementById('preview-source');
+    const copyG = document.getElementById('copy-g');
+    const copyGen = document.getElementById('copy-gen');
+    const copyFinal = document.getElementById('copy-final');
+
+    let entries = [];
+    let selectedKey = null;
+    let currentFilter = 'all';
+    let currentSearch = '';
+
+    const parseBib = (text) => {
+      const map = {};
+      const regex = /@(\w+)\s*\{\s*([^,]+),([\s\S]*?)}\s*(?=@|$)/g;
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+        const [raw, type, key, body] = match;
+        const entry = { type, key, raw: raw.trim(), fields: {}, order: [] };
+        const fieldRegex = /([a-zA-Z0-9_]+)\s*=\s*\{([\s\S]*?)\}\s*(?:,|$)/g;
+        let field;
+        while ((field = fieldRegex.exec(body)) !== null) {
+          const name = field[1].trim();
+          const value = field[2].trim();
+          entry.fields[name] = value;
+          entry.order.push(name);
+        }
+        map[key] = entry;
+      }
+      return map;
+    };
+
+    function compareEntries(gEntry, genEntry) {
+      if (!gEntry) return 'only-gen';
+      if (!genEntry) return 'only-g';
+      const gFields = JSON.stringify(gEntry.order);
+      const genFields = JSON.stringify(genEntry.order);
+      const gData = JSON.stringify(gEntry.fields);
+      const genData = JSON.stringify(genEntry.fields);
+      return gData === genData ? 'identical' : 'modified';
+    }
+
+    function buildList(data) {
+      entryListEl.innerHTML = '';
+      const filtered = data.filter(item => {
+        const matchesFilter = currentFilter === 'all' || item.status === currentFilter;
+        const term = currentSearch.trim().toLowerCase();
+        if (!matchesFilter) return false;
+        if (!term) return true;
+        const haystack = [item.key, item.title, ...Object.values(item.g?.fields || {}), ...Object.values(item.generated?.fields || {})].join(' ').toLowerCase();
+        return haystack.includes(term);
+      });
+      if (!filtered.length) {
+        entryListEl.innerHTML = '<div style="opacity:0.6;font-size:0.8rem;">No matches under this filter.</div>';
+        return;
+      }
+      filtered.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'entry-card' + (selectedKey === item.key ? ' active' : '');
+        btn.innerHTML = `<strong>${item.key}</strong><small>${item.title || 'untitled'}<span class="badge status-${item.status}">${item.status}</span></small>`;
+        btn.addEventListener('click', () => updateSelection(item.key));
+      entryListEl.appendChild(btn);
+    });
+  }
+
+    function updateOrganizer() {
+      const identical = entries.filter(e => e.status === 'identical').length;
+      const modified = entries.filter(e => e.status === 'modified').length;
+      const only = entries.filter(e => e.status !== 'identical').length;
+      const withUrls = entries.filter(e => entryHasUrl(e)).length;
+      statIdentical.textContent = `${identical} identical`;
+      statModified.textContent = `${modified} modified`;
+      statOnly.textContent = `${only} unique`;
+      statUrls.textContent = `${withUrls} w/ URLs`;
+      organizerList.innerHTML = entries.slice(0,8).map(e => `
+        <span class="organizer-pill" data-key="${e.key}">
+          <strong>${e.key}</strong> ${e.status}
+        </span>
+      `).join('');
+      organizerList.querySelectorAll('.organizer-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          const key = pill.dataset.key;
+          updateSelection(key);
+        });
+      });
+    }
+
+    function entryHasUrl(entry) {
+      const texts = [
+        ...Object.values(entry.g?.fields || {}),
+        ...Object.values(entry.generated?.fields || {}),
+        ...Object.values(entry.final?.fields || {}),
+        ...Object.values(entry.deep?.fields || {})
+      ];
+      return texts.some(v => /https?:\/\//i.test(v));
+    }
+
+    function alignColumnsToKey(key) {
+      [gContent, genContent, finalContent].forEach(container => {
+        const block = container.querySelector(`[data-entry-key="${key}"]`);
+        if (block) block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+    function scrollEntryIntoView(container, key) {
+      const block = container.querySelector(`[data-entry-key="${key}"]`);
+      if (block) block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    const urlRegex = /(https?:\/\/[^\s}<>"]+)/gi;
+    function linkifyText(text) {
+      return text.replace(urlRegex, url => `<a href="${url}" data-url="${url}">${url}</a>`);
+    }
+    function renderLines(entry, other) {
+      const buildLines = (sourceEntry, relation) => {
+        if (!sourceEntry) return [];
+        const html = sourceEntry.order.map(field => {
+          const value = sourceEntry.fields[field];
+          const line = `${field}={${value}}`;
+          const existsElsewhere = relation && relation.fields[field] !== undefined;
+          const cls = existsElsewhere ? 'line diff-identical' : 'line diff-added';
+          const htmlLine = linkifyText(line);
+          return `<div class="${cls}"><span>${htmlLine}</span>${existsElsewhere ? '' : '<span class="badge status-only-g">NEW</span>'}</div>`;
+        }).join('');
+        return [`<div class="entry-block" data-entry-key="${sourceEntry.key}">${html}</div>`];
+      };
+      const lines = [];
+      if (entry) lines.push(...buildLines(entry, other));
+      if (!entry && !other) return ['<span style="opacity:0.6;">missing</span>'];
+      if (other) {
+        other.order.filter(field => !entry?.fields[field]).forEach(field => {
+          const val = other.fields[field];
+          const line = `${field}={${val}}`;
+          const htmlLine = linkifyText(line);
+          lines.push(`<div class="line diff-removed"><span>${htmlLine}</span><span class="badge status-only-gen">MISSING</span></div>`);
+        });
+      }
+      return lines;
+    }
+
+    function updateDetailView(keyOption) {
+      const entry = entries.find(e => e.key === keyOption);
+      const gEntry = entry?.g;
+      const genEntry = entry?.generated;
+      selectedKey = keyOption;
+      selectedKeyEl.textContent = keyOption;
+      entryStatusEl.textContent = entry?.status || '—';
+      entryStatusEl.className = 'status-pill';
+      entryStatusEl.classList.add(`status-${entry?.status || 'modified'}`);
+      gContent.innerHTML = renderLines(gEntry, genEntry).join('');
+      genContent.innerHTML = renderLines(genEntry, gEntry).join('');
+      finalContent.innerHTML = renderLines(entry?.final, gEntry || genEntry).join('');
+      attachInlineLinks(gContent);
+      attachInlineLinks(genContent);
+      attachInlineLinks(finalContent);
+      scrollEntryIntoView(gContent, key);
+      scrollEntryIntoView(genContent, key);
+      scrollEntryIntoView(finalContent, key);
+      attachInlineLinks(gContent);
+      attachInlineLinks(genContent);
+      gCountEl.textContent = gEntry ? `${gEntry.order.length} fields` : 'missing';
+      genCountEl.textContent = genEntry ? `${genEntry.order.length} fields` : 'missing';
+      highlightListItem(keyOption);
+      renderUrls(entry);
+    }
+
+    function highlightListItem(key) {
+      document.querySelectorAll('.entry-card').forEach(button => {
+        button.classList.toggle('active', button.querySelector('strong').textContent === key);
+      });
+    }
+
+    function openPreview(url, label) {
+      preview.src = url;
+      previewSource.textContent = label;
+    }
+
+    function attachInlineLinks(container) {
+      container.querySelectorAll('a[data-url]').forEach(a => {
+        a.addEventListener('click', event => {
+          event.preventDefault();
+          openPreview(a.dataset.url, 'inline link');
+        });
+      });
+    }
+
+    function renderUrls(entry) {
+      linkList.innerHTML = '';
+      if (!entry) {
+        preview.srcdoc = '<p style="padding:1rem;color:var(--muted);">Select an entry to preview.</p>';
+        previewSource.textContent = 'none';
+        return;
+      }
+      const buttons = [];
+      const addUrls = (source, entryObj) => {
+        if (!entryObj) return;
+        entryObj.order.forEach(field => {
+          const val = entryObj.fields[field];
+          if (/https?:\/\//i.test(val)) {
+            buttons.push({ label: `${source} • ${field}`, url: val });
+          }
+        });
+      };
+      addUrls('g', entry.g);
+      addUrls('generated', entry.generated);
+      addUrls('final', entry.final);
+      if (!buttons.length) {
+        linkList.innerHTML = '<span style="opacity:0.6;font-size:0.8rem;">No URLs detected.</span>';
+        preview.srcdoc = '<p style="padding:1rem;color:var(--muted);">No preview available.</p>';
+        previewSource.textContent = 'none';
+        return;
+      }
+      buttons.forEach(btnInfo => {
+        const btn = document.createElement('button');
+        btn.textContent = btnInfo.label;
+        btn.addEventListener('click', () => {
+          preview.src = btnInfo.url;
+          previewSource.textContent = btnInfo.label;
+        });
+        linkList.appendChild(btn);
+      });
+      preview.srcdoc = '<p style="padding:1rem;color:var(--muted);">Tap a URL card to preview.</p>';
+      previewSource.textContent = 'pending';
+    }
+
+    function updateMetrics() {
+      metricTotal.textContent = `Entries: ${entries.length}`;
+      const diffCount = entries.filter(e => e.status === 'modified').length;
+      const onlyCount = entries.filter(e => e.status !== 'identical').length;
+      metricDiff.textContent = `Modified: ${diffCount}`;
+      metricOnly.textContent = `Variants: ${onlyCount}`;
+    }
+
+    function populate(data) {
+      entries = data;
+      updateMetrics();
+      buildList(entries);
+      updateOrganizer();
+      if (!selectedKey && entries.length) {
+        updateSelection(entries[0].key);
+      } else if (selectedKey) {
+        updateSelection(selectedKey);
+      }
+    }
+
+    function updateSelection(key) {
+      selectedKey = key;
+      updateDetailView(key);
+      buildList(entries);
+    }
+
+    function computeDiffData(gMap, genMap, finalMap = {}, deepMap = {}) {
+      const allKeys = Array.from(new Set([...Object.keys(gMap), ...Object.keys(genMap), ...Object.keys(finalMap), ...Object.keys(deepMap)])).sort();
+      return allKeys.map(key => {
+        const gEntry = gMap[key] || null;
+        const genEntry = genMap[key] || null;
+        const status = compareEntries(gEntry, genEntry);
+        return {
+          key,
+          status,
+          title: gEntry?.fields.title || genEntry?.fields.title || finalMap[key]?.fields.title || deepMap[key]?.fields.title || '—',
+          g: gEntry,
+          generated: genEntry,
+          final: finalMap[key] || null,
+          deep: deepMap[key] || null,
+        };
+    });
+  }
+
+    function exportDifferences() {
+      const payload = entries.map(entry => ({ key: entry.key, status: entry.status, g: entry.g?.fields || {}, generated: entry.generated?.fields || {} }));
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'bibliography-diff.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function copyRaw(entry) {
+      if (!entry) return;
+      navigator.clipboard.writeText(entry.raw).then(() => {
+        entryStatusEl.textContent = 'Copied!';
+        entryStatusEl.classList.add('status-copied');
+        setTimeout(() => entryStatusEl.textContent = entry.status, 1000);
+      });
+    }
+
+    document.querySelectorAll('.filters button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        buildList(entries);
+      });
+    });
+
+    exportBtn.addEventListener('click', exportDifferences);
+    copyG.addEventListener('click', () => {
+      const entry = entries.find(e => e.key === selectedKey);
+      copyRaw(entry?.g);
+    });
+    copyGen.addEventListener('click', () => {
+      const entry = entries.find(e => e.key === selectedKey);
+      copyRaw(entry?.generated);
+    });
+    copyFinal.addEventListener('click', () => {
+      const entry = entries.find(e => e.key === selectedKey);
+      copyRaw(entry?.final);
+    });
+    exportJsonBtn.addEventListener('click', () => {
+      const payload = entries.map(e => ({
+        key: e.key,
+        status: e.status,
+        g: e.g?.fields,
+        generated: e.generated?.fields
+      }));
+      const data = JSON.stringify(payload, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'diff-entries.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    });
+    lightToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light-mode');
+      lightToggle.textContent = document.body.classList.contains('light-mode') ? 'Dark mode' : 'Light mode';
+    });
+    globalSearch.addEventListener('input', e => {
+      currentSearch = e.target.value;
+      buildList(entries);
+    });
+    alignButton.addEventListener('click', () => {
+      if (selectedKey) alignColumnsToKey(selectedKey);
+    });
+
+    Promise.all(Object.values(files).map(path => fetch(path).then(resp => resp.text()).catch(() => '')))
+      .then(([gText, genText, finalText, deepText]) => {
+        if (!gText && !genText && !finalText && !deepText) {
+          entryListEl.innerHTML = '<div style="color:var(--muted);font-size:0.8rem;">Could not load files.</div>';
+          return;
+        }
+        const gEntries = parseBib(gText);
+        const genEntries = parseBib(genText);
+        const finalEntries = parseBib(finalText);
+        const deepEntries = parseBib(deepText);
+        populate(computeDiffData(gEntries, genEntries, finalEntries, deepEntries));
+      })
+      .catch(err => {
+        entryListEl.innerHTML = `<div style="color:var(--warn);">Failed to load: ${err.message}</div>`;
+      });
+  </script>
+</body>
+</html>

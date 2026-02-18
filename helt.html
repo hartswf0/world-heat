@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bibliography Viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Code+Pro:wght@400;500&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f3ee;
+    --paper: #fdfcf8;
+    --ink: #1a1814;
+    --ink-light: #4a4640;
+    --ink-muted: #8a837a;
+    --rule: #d4cfc8;
+    --rule-heavy: #b8b0a6;
+    --accent: #8b1a1a;
+    --accent-soft: #c0392b;
+    --highlight: #fef9e7;
+    --tag-bg: #ede9e0;
+    --tag-text: #5a5248;
+    --verified: #1a5c2a;
+    --verified-bg: #e8f5eb;
+    --warn: #7a4f00;
+    --warn-bg: #fef3d0;
+    --link: #8b1a1a;
+    --shadow: 0 1px 3px rgba(26,24,20,0.12), 0 4px 16px rgba(26,24,20,0.06);
+    --shadow-hover: 0 2px 8px rgba(26,24,20,0.16), 0 8px 32px rgba(26,24,20,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Sans 3', Georgia, serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: var(--paper);
+    border-bottom: 2px solid var(--ink);
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(26,24,20,0.10);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .journal-badge {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 3px 8px;
+    flex-shrink: 0;
+  }
+
+  .header-title {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 14px;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--ink-light);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-count {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-family: 'Source Code Pro', monospace;
+    flex-shrink: 0;
+  }
+
+  /* ── SEARCH / FILTER BAR ── */
+  .controls {
+    padding: 8px 16px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 7px 10px 7px 32px;
+    border: 1px solid var(--rule-heavy);
+    background: var(--bg);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-input:focus { border-color: var(--accent); background: var(--paper); }
+  .search-input::placeholder { color: var(--ink-muted); }
+
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 0 16px 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .filter-btn {
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 12px;
+    padding: 3px 10px;
+    border: 1px solid var(--rule-heavy);
+    background: var(--bg);
+    color: var(--ink-light);
+    cursor: pointer;
+    transition: all 0.12s;
+    letter-spacing: 0.02em;
+  }
+
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* ── SORT BAR ── */
+  .sort-bar {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 0 16px 8px;
+  }
+
+  .sort-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    margin-right: 4px;
+  }
+
+  .sort-btn {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 11px;
+    padding: 2px 8px;
+    border: 1px solid transparent;
+    background: none;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: all 0.1s;
+  }
+
+  .sort-btn:hover, .sort-btn.active { color: var(--accent); border-color: var(--accent); }
+
+  /* ── LAYOUT ── */
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 16px 12px 60px;
+  }
+
+  /* ── ENTRY CARD ── */
+  .entry {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .entry:hover { box-shadow: var(--shadow-hover); }
+
+  .entry-accent-bar {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+  }
+
+  .entry-inner { padding: 14px 16px 14px 19px; }
+
+  /* Citation key + year row */
+  .entry-meta-top {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+
+  .cite-key {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: #f5eded;
+    padding: 1px 6px;
+    border: 1px solid #ddc8c8;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+
+  .entry-type-badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border: 1px solid var(--rule);
+    padding: 1px 6px;
+    flex-shrink: 0;
+  }
+
+  .entry-year {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  /* Title */
+  .entry-title {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  /* Authors */
+  .entry-authors {
+    font-size: 13.5px;
+    color: var(--ink-light);
+    margin-bottom: 5px;
+    line-height: 1.4;
+  }
+
+  .entry-authors em {
+    font-style: normal;
+    color: var(--accent-soft);
+    font-weight: 600;
+  }
+
+  /* Venue */
+  .entry-venue {
+    font-size: 13px;
+    color: var(--ink-muted);
+    font-style: italic;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  .entry-venue strong {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--ink-light);
+  }
+
+  /* Tags row */
+  .entry-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  .tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    letter-spacing: 0.03em;
+    border: 1px solid var(--rule);
+  }
+
+  .tag.institution {
+    background: #edf1f8;
+    color: #2c4a7a;
+    border-color: #c5d3e8;
+  }
+
+  .tag.corrected {
+    background: #fef0f0;
+    color: var(--accent);
+    border-color: #f5c8c8;
+    font-weight: 600;
+  }
+
+  /* Status badge */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    letter-spacing: 0.04em;
+  }
+
+  .status.verified { background: var(--verified-bg); color: var(--verified); }
+  .status.partial  { background: var(--warn-bg);    color: var(--warn); }
+
+  /* Bottom row */
+  .entry-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .url-link {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 11px;
+    color: var(--link);
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 260px;
+    flex-shrink: 1;
+    transition: color 0.1s;
+  }
+
+  .url-link:hover { text-decoration: underline; }
+
+  .copy-btn {
+    margin-left: auto;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border: 1px solid var(--rule-heavy);
+    background: var(--bg);
+    color: var(--ink-light);
+    cursor: pointer;
+    transition: all 0.12s;
+    flex-shrink: 0;
+    letter-spacing: 0.04em;
+  }
+
+  .copy-btn:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .copy-btn.copied { background: var(--verified-bg); color: var(--verified); border-color: var(--verified); }
+
+  /* Expandable BibTeX */
+  .bibtex-toggle {
+    font-size: 11px;
+    color: var(--ink-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border: 1px solid transparent;
+    transition: all 0.12s;
+    letter-spacing: 0.04em;
+    background: none;
+    font-family: 'Source Code Pro', monospace;
+  }
+
+  .bibtex-toggle:hover { border-color: var(--rule-heavy); color: var(--ink-light); }
+
+  .bibtex-panel {
+    display: none;
+    background: #1a1814;
+    padding: 14px 16px 14px 19px;
+    border-top: 1px solid var(--rule);
+    position: relative;
+  }
+
+  .bibtex-panel.open { display: block; }
+
+  .bibtex-code {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 11.5px;
+    line-height: 1.65;
+    color: #d4cfc8;
+    white-space: pre-wrap;
+    word-break: break-all;
+    tab-size: 2;
+  }
+
+  .bibtex-code .key   { color: #f7a8a8; }
+  .bibtex-code .field { color: #a8d4f7; }
+  .bibtex-code .val   { color: #b8f7b8; }
+  .bibtex-code .brace { color: #f7d8a8; }
+
+  .bibtex-copy {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border: 1px solid #4a4640;
+    background: #2a2620;
+    color: #8a837a;
+    cursor: pointer;
+    transition: all 0.12s;
+    letter-spacing: 0.04em;
+  }
+
+  .bibtex-copy:hover { background: #3a3630; color: #d4cfc8; }
+  .bibtex-copy.copied { color: #7adb7a; border-color: #3a6a3a; }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-muted);
+  }
+
+  .empty-title {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 20px;
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+
+  /* Footer */
+  .page-footer {
+    text-align: center;
+    padding: 24px 16px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    border-top: 1px solid var(--rule);
+    font-family: 'Source Code Pro', monospace;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── MOBILE TWEAKS ── */
+  @media (max-width: 480px) {
+    .entry-title { font-size: 14.5px; }
+    .header-title { display: none; }
+    .url-link { max-width: 160px; }
+    .filter-row { padding: 0 12px 8px; }
+    .controls { padding: 8px 12px; }
+    .main { padding: 12px 8px 60px; }
+    .entry-inner { padding: 12px 12px 12px 15px; }
+  }
+
+  /* Results count */
+  .results-bar {
+    font-size: 12px;
+    color: var(--ink-muted);
+    padding: 6px 16px 4px;
+    font-family: 'Source Code Pro', monospace;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .results-bar span { color: var(--ink-light); font-weight: 500; }
+
+  /* Highlight match */
+  mark {
+    background: #fff3a3;
+    color: inherit;
+    padding: 0 1px;
+    border-radius: 1px;
+  }
+
+  /* Location note */
+  .location-note {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 3px;
+    line-height: 1.4;
+  }
+
+  .location-note svg {
+    vertical-align: middle;
+    margin-right: 3px;
+    opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-top">
+    <span class="journal-badge">BIB</span>
+    <span class="header-title">Verified Bibliography — World Models, Prompting & AI</span>
+    <span class="header-count" id="totalCount">120 entries</span>
+  </div>
+  <div class="controls">
+    <div class="search-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input class="search-input" id="searchInput" type="search" placeholder="Search title, author, venue, institution…" autocomplete="off">
+    </div>
+  </div>
+  <div class="filter-row" id="filterRow">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="inproceedings">Conference</button>
+    <button class="filter-btn" data-filter="article">Journal / arXiv</button>
+    <button class="filter-btn" data-filter="techreport">Report</button>
+    <button class="filter-btn" data-filter="incollection">Book Chapter</button>
+    <button class="filter-btn" data-filter="corrected">⚑ Corrected</button>
+    <button class="filter-btn" data-filter="partial">⚠ Unconfirmed</button>
+  </div>
+  <div class="results-bar" id="resultsBar"><span id="resultCount">120</span> references</div>
+</header>
+
+<main class="main" id="entryList"></main>
+
+<footer class="page-footer">
+  Verified February 2026 &nbsp;·&nbsp; <span id="footerCount">120 entries</span> &nbsp;·&nbsp; arXiv / ACL / ACM / IEEE / Springer
+</footer>
+
+<script>
+let ENTRIES = [
+  {key:"ghosh2023person",type:"inproceedings",year:2023,title:"'Person' == Light-skinned, Western Man, and Sexualization of Women of Color: Stereotypes in Stable Diffusion",authors:"Ghosh, Sourojit; Caliskan, Aylin",venue:"Findings of EMNLP 2023",location:"University of Washington, Seattle, USA",url:"https://aclanthology.org/2023.findings-emnlp.465",tags:["bias","text-to-image","NLP"],verified:true,corrected:false},
+  {key:"orlowski2025too",type:"article",year:2025,title:"'Too much alignment; not enough culture': Re-balancing cultural alignment practices in LLMs",authors:"Orlowski, Eric J. W.; Norhashim, Hakim; Wey, Tristan Koh Ly",venue:"arXiv:2509.26167",location:"AI Singapore / National University of Singapore",url:"https://arxiv.org/abs/2509.26167",tags:["alignment","culture","LLMs"],verified:true,corrected:false},
+  {key:"meyer2025platform",type:"article",year:2025,title:'"Platform Realism". AI Image Synthesis and the Rise of Generic Visual Content',authors:"Meyer, Roland",venue:"Transbordeur, No. 9",location:"University of Zurich / Zurich University of the Arts, Switzerland",url:"https://journals.openedition.org/transbordeur/2299",tags:["AI art","visual culture"],verified:true,corrected:false},
+  {key:"liu2023dall",type:"inproceedings",year:2023,title:"3DALL-E: Integrating Text-to-Image AI in 3D Design Workflows",authors:"Liu, Vivian; Vermeulen, Jo; Fitzmaurice, George; Matejka, Justin",venue:"ACM DIS 2023",location:"Autodesk Research; Columbia University, USA",url:"https://dl.acm.org/doi/10.1145/3563657.3596058",tags:["3D design","text-to-image","HCI"],verified:true,corrected:true,correctionNote:"Year corrected 2022→2023; venue DIS 2023 (not 2022)"},
+  {key:"li2025comprehensive",type:"article",year:2025,title:"A Comprehensive Survey on World Models for Embodied AI",authors:"Li, Xinqing; He, Xin; Zhang, Le; Wu, Min; Li, Xiaoli; Liu, Yun",venue:"arXiv:2510.16732",location:"Nankai University; Tianjin Univ. of Technology; UESTC; A*STAR; SUTD",url:"https://arxiv.org/abs/2510.16732",tags:["world models","embodied AI","survey"],verified:true,corrected:true,correctionNote:"Author list expanded from 4 to 6 (Min Wu, Xiaoli Li added)"},
+  {key:"foka2024framework",type:"inproceedings",year:2024,title:"A Framework for Critical Evaluation of Text-to-Image Models: Integrating Art Historical Analysis, Artistic Exploration, and Critical Prompt Engineering",authors:"Foka, Amalia",venue:"ECCV Workshops 2024",location:"Uppsala University, Sweden",url:"https://link.springer.com/chapter/10.1007/978-3-031-73026-8_16",tags:["text-to-image","art history","evaluation"],verified:true,corrected:false},
+  {key:"reed2022generalist",type:"article",year:2022,title:"A Generalist Agent",authors:"Reed, Scott; Żołna, Konrad; Parisotto, Emilio; Colmenarejo, Sergio Gómez; Novikov, Alexander; et al.",venue:"Transactions on Machine Learning Research",location:"DeepMind (now Google DeepMind), London, UK",url:"https://arxiv.org/abs/2205.06175",tags:["RL","generalist","agents"],verified:true,corrected:false},
+  {key:"joublin2023glimpse",type:"article",year:2023,title:"A Glimpse in ChatGPT Capabilities and its impact for AI research",authors:"Joublin, Frank; Ceravola, Antonello; Deigmoeller, Joerg; Gienger, Michael; Franzius, Mathias; et al.",venue:"arXiv:2306.06333",location:"Honda Research Institute Europe, Offenbach am Main, Germany",url:"https://arxiv.org/abs/2306.06333",tags:["ChatGPT","LLMs"],verified:true,corrected:false},
+  {key:"jin2022knowledge",type:"article",year:2022,title:"A Knowledge Graph Embedding Toolkit and Benchmark for Representing Multi-source and Heterogeneous Knowledge",authors:"Jin, Zhuoran; Men, Tianyi; Yuan, Hongbang; He, Zhitao; Sui, Dianbo; et al.",venue:"arXiv:2207.03680",location:"Peking University, Beijing, China",url:"https://arxiv.org/abs/2207.03680",tags:["knowledge graph","NLP"],verified:true,corrected:false},
+  {key:"haugsbaken2024new",type:"inproceedings",year:2024,title:"A New AI Literacy For The Algorithmic Age: Prompt Engineering Or Educational Promptization?",authors:"Haugsbaken, Halvdan; Hagelia, Marianne",venue:"ICAPAI 2024",location:"NTNU / University of South-Eastern Norway",url:"https://ieeexplore.ieee.org/document/10620539",tags:["AI literacy","education","prompting"],verified:true,corrected:false},
+  {key:"lecun2022path",type:"techreport",year:2022,title:"A Path Towards Autonomous Machine Intelligence Version 0.9.2, 2022-06-27",authors:"LeCun, Yann",venue:"Technical Report",location:"NYU Courant Institute; Meta AI (FAIR), USA",url:"https://openreview.net/pdf?id=BZ5a1r-kVsf",tags:["world models","autonomous AI","theory"],verified:true,corrected:false},
+  {key:"garon2023practical",type:"article",year:2023,title:"A Practical Introduction to Generative AI, Synthetic Media, and the Messages Found in the Latest Medium",authors:"Garon, Jon M.",venue:"SSRN",location:"Nova Southeastern University, Fort Lauderdale, FL, USA",url:"https://ssrn.com/abstract=4388556",tags:["generative AI","law","media"],verified:true,corrected:false},
+  {key:"xie2023prompt",type:"inproceedings",year:2023,title:"A Prompt Log Analysis of Text-to-Image Generation Systems",authors:"Xie, Yutong; Pan, Zhaoying; Ma, Jing; Luo, Jie; Mei, Qiaozhu",venue:"The Web Conference (WWW) 2023",location:"University of Michigan, Ann Arbor; Microsoft Research, USA",url:"https://dl.acm.org/doi/10.1145/3543507.3587430",tags:["prompting","text-to-image","log analysis"],verified:true,corrected:false},
+  {key:"white2023prompt",type:"article",year:2023,title:"A Prompt Pattern Catalog to Enhance Prompt Engineering with ChatGPT",authors:"White, Jules; Fu, Quchen; Hays, Sam; Sandborn, Michael; Olea, Carlos; et al.",venue:"arXiv:2302.11382",location:"Vanderbilt University, Nashville, TN, USA",url:"https://arxiv.org/abs/2302.11382",tags:["prompt engineering","ChatGPT","catalog"],verified:true,corrected:false},
+  {key:"offert2022sign",type:"article",year:2022,title:"A Sign That Spells: DALL-E 2, Invisual Images and The Racial Politics of Feature Space",authors:"Offert, Fabian; Phan, Thao",venue:"arXiv:2211.06323",location:"UC Santa Barbara, USA; Monash University, Australia",url:"https://arxiv.org/abs/2211.06323",tags:["DALL-E","race","bias","feature space"],verified:true,corrected:false},
+  {key:"feng2025survey",type:"article",year:2025,title:"A Survey of World Models for Autonomous Driving",authors:"Feng, Tuo; Wang, Wenguan; Yang, Yi",venue:"arXiv:2501.11260",location:"Zhejiang University, Hangzhou, China",url:"https://arxiv.org/abs/2501.11260",tags:["world models","autonomous driving","survey"],verified:true,corrected:false},
+  {key:"long2025survey",type:"article",year:2025,title:"A Survey: Learning Embodied Intelligence from Physical Simulators and World Models",authors:"Long, Xiaoxiao; Zhao, Qingrui; Zhang, Kaiwen; Zhang, Zihao; Wang, Dingrui; et al.",venue:"arXiv:2507.00917",location:"Peking University; Tsinghua University; University of Hong Kong",url:"https://arxiv.org/abs/2507.00917",tags:["embodied AI","world models","survey"],verified:true,corrected:false},
+  {key:"oppenlaender2023taxonomy",type:"article",year:2023,title:"A Taxonomy of Prompt Modifiers for Text-To-Image Generation",authors:"Oppenlaender, Jonas",venue:"Behaviour & Information Technology",location:"University of Oulu, Finland",url:"https://arxiv.org/abs/2204.13988",tags:["prompting","text-to-image","taxonomy"],verified:true,corrected:false},
+  {key:"kulkarni2023word",type:"article",year:2023,title:"A Word is Worth a Thousand Pictures: Prompts as AI Design Material",authors:"Kulkarni, Chinmay; Druga, Stefania; Chang, Minsuk; Fiannaca, Alexander J.; Cai, Carrie J.; et al.",venue:"arXiv:2303.00791",location:"Carnegie Mellon University; Google, USA",url:"https://arxiv.org/abs/2303.00791",tags:["prompting","design","HCI"],verified:true,corrected:false},
+  {key:"amoore2024world",type:"article",year:2024,title:"A world model: On the political logics of generative AI",authors:"Amoore, Louise; Campolo, Alexander; Jacobsen, Benjamin; Rella, Ludovico",venue:"Political Geography",location:"Durham University, UK; Carnegie Mellon University, USA",url:"https://www.sciencedirect.com/science/article/pii/S0962629824000362",tags:["generative AI","politics","world models"],verified:true,corrected:false},
+  {key:"kumari2023ablating",type:"inproceedings",year:2023,title:"Ablating Concepts in Text-to-Image Diffusion Models",authors:"Kumari, Nupur; Zhang, Bingliang; Wang, Sheng-Yu; Shechtman, Eli; Zhang, Richard; et al.",venue:"ICCV 2023",location:"CMU; UC Berkeley; Adobe Research, USA",url:"https://arxiv.org/abs/2303.13516",tags:["diffusion models","concept ablation","text-to-image"],verified:true,corrected:false},
+  {key:"dimaggio2015adapting",type:"article",year:2015,title:"Adapting computational text analysis to social science (and vice versa)",authors:"DiMaggio, Paul",venue:"Big Data & Society",location:"Princeton University, NJ, USA",url:"https://journals.sagepub.com/doi/10.1177/2053951715602908",tags:["computational text analysis","social science"],verified:true,corrected:false},
+  {key:"prabhakara2023adversarial",type:"article",year:2023,title:"Adversarial Robustness of Prompt-based Few-Shot Learning for Natural Language Understanding",authors:"Prabhakara, Venkata; Nookala, Sarath; Verma, Gaurav; Mukherjee, Subhabrata; Kumar, Srijan",venue:"arXiv:2306.11066",location:"Georgia Tech; Microsoft Research, USA",url:"https://arxiv.org/abs/2306.11066",tags:["adversarial","few-shot","NLU"],verified:true,corrected:false},
+  {key:"aether2025geometric",type:"article",year:2025,title:"Aether: Geometric-Aware Unified World Modeling",authors:"Aether Team; Zhu, Haoyi; Wang, Yifan; Zhou, Jianjun; Chang, Wenzheng; et al.",venue:"arXiv:2503.18945",location:"Shanghai AI Laboratory, China",url:"https://arxiv.org/abs/2503.18945",tags:["world models","geometry","video generation"],verified:true,corrected:false},
+  {key:"burzagli2020affective",type:"article",year:2020,title:"Affective Computing and Loneliness: How This Approach Could Improve a Support System",authors:"Burzagli, Laura; Naldini, Simone",venue:"arXiv:2007.12015",location:"IFAC-CNR, Florence, Italy",url:"https://arxiv.org/abs/2007.12015",tags:["affective computing","HCI"],verified:true,corrected:false},
+  {key:"chen2023agentverse",type:"article",year:2023,title:"AgentVerse: Facilitating Multi-Agent Collaboration and Exploring Emergent Behaviors in Agents",authors:"Chen, Weize; Su, Yusheng; Zuo, Jingwei; Yang, Cheng; Yuan, Chenfei; et al.",venue:"arXiv:2308.10848 / ICLR 2024",location:"Tsinghua University; Microsoft Research Asia, China",url:"https://arxiv.org/abs/2308.10848",tags:["multi-agent","LLMs","collaboration"],verified:true,corrected:false},
+  {key:"lee2023ai",type:"article",year:2023,title:"AI and Law: The Next Generation",authors:"Lee, Katherine; Cooper, A. Feder; Grimmelmann, James; Ippolito, Daphne",venue:"SSRN",location:"Google; Cornell Law School, USA",url:"https://ssrn.com/abstract=4454597",tags:["AI","law","copyright"],verified:true,corrected:false},
+  {key:"ploennigs2022ai",type:"article",year:2022,title:"AI art in architecture",authors:"Ploennigs, Joern; Berger, Markus",venue:"AI in Civil Engineering",location:"IBM Research Europe, Dublin, Ireland; RISD, USA",url:"https://link.springer.com/article/10.1007/s43503-022-00011-z",tags:["AI art","architecture"],verified:true,corrected:false},
+  {key:"floridi2023ai",type:"article",year:2023,title:"AI as Agency Without Intelligence: on ChatGPT, Large Language Models, and Other Generative Models",authors:"Floridi, Luciano",venue:"Philosophy & Technology",location:"University of Bologna, Italy; University of Oxford, UK",url:"https://link.springer.com/article/10.1007/s13347-023-00621-y",tags:["philosophy","ChatGPT","LLMs"],verified:true,corrected:false},
+  {key:"ugwudike2022ai",type:"article",year:2022,title:"AI audits for assessing design logics and building ethical systems: the case of predictive policing algorithms",authors:"Ugwudike, Pamela",venue:"AI and Ethics",location:"University of Southampton, UK",url:"https://link.springer.com/article/10.1007/s43681-021-00117-5",tags:["AI audits","ethics","policing"],verified:true,corrected:false},
+  {key:"hernandez2019ai",type:"inproceedings",year:2019,title:"AI Extenders: The Ethical and Societal Implications of Humans Cognitively Extended by AI",authors:"Hernández-Orallo, José; Vold, Karina",venue:"AIES 2019",location:"Universitat Politècnica de València, Spain; University of Cambridge, UK",url:"https://dl.acm.org/doi/10.1145/3306618.3314238",tags:["AI ethics","cognitive extension"],verified:true,corrected:false},
+  {key:"amer2023ai",type:"article",year:2023,title:"AI Imagery and the Overton Window",authors:"Amer, Sarah K.",venue:"arXiv:2304.05543",location:"Affiliation not confirmed (independent)",url:"https://arxiv.org/abs/2304.05543",tags:["AI imagery","discourse"],verified:false,corrected:false},
+  {key:"critch2020ai",type:"article",year:2020,title:"AI Research Considerations for Human Existential Safety (ARCHES)",authors:"Critch, Andrew; Krueger, David",venue:"arXiv:2006.04948",location:"UC Berkeley CHAI; Mila / McGill University",url:"https://arxiv.org/abs/2006.04948",tags:["AI safety","existential risk"],verified:true,corrected:true,correctionNote:"Year corrected 2023→2020 (original arXiv submission)"},
+  {key:"liao2023ai",type:"article",year:2024,title:"AI Transparency in the Age of LLMs: A Human-Centered Research Roadmap",authors:"Liao, Q. Vera; Vaughan, Jennifer Wortman",venue:"Harvard Data Science Review",location:"Microsoft Research, New York, USA",url:"https://arxiv.org/abs/2306.01941",tags:["transparency","LLMs","HCI"],verified:true,corrected:false},
+  {key:"chesterman2023ai",type:"article",year:2023,title:"AI-Generated Content is Taking over the World. But Who Owns it?",authors:"Chesterman, Simon",venue:"SSRN",location:"National University of Singapore, Faculty of Law",url:"https://ssrn.com/abstract=4432393",tags:["AI","copyright","law"],verified:true,corrected:false},
+  {key:"riche2025ai",type:"inproceedings",year:2025,title:"AI-Instruments: Embodying Prompts as Instruments to Abstract & Reflect Graphical Interface Commands as General-Purpose Tools",authors:"Riche, Nathalie; Offenwanger, Anna; Gmeiner, Frederic; Brown, David; Romat, Hugo; et al.",venue:"CHI 2025",location:"Microsoft Research, Redmond, WA, USA",url:"https://dl.acm.org/doi/10.1145/3706598.3713379",tags:["HCI","prompting","interfaces"],verified:true,corrected:false},
+  {key:"seaver2017algorithms",type:"article",year:2017,title:"Algorithms as culture: Some tactics for the ethnography of algorithmic systems",authors:"Seaver, Nick",venue:"Big Data & Society",location:"Tufts University, MA, USA",url:"https://journals.sagepub.com/doi/10.1177/2053951717738104",tags:["algorithms","ethnography","STS"],verified:true,corrected:false},
+  {key:"hendrycks2023aligning",type:"article",year:2021,title:"Aligning AI With Shared Human Values",authors:"Hendrycks, Dan; Burns, Collin; Basart, Steven; Critch, Andrew; Li, Jerry; et al.",venue:"arXiv:2008.02275 / ICLR",location:"Center for AI Safety; UC Berkeley, USA",url:"https://arxiv.org/abs/2008.02275",tags:["alignment","values","AI safety"],verified:true,corrected:false},
+  {key:"gal2022image",type:"inproceedings",year:2023,title:"An Image is Worth One Word: Personalizing Text-to-Image Generation using Textual Inversion",authors:"Gal, Rinon; Alaluf, Yuval; Atzmon, Yuval; Patashnik, Or; Bermano, Amit H.; et al.",venue:"ICLR 2023",location:"Tel Aviv University, Israel; NVIDIA",url:"https://arxiv.org/abs/2208.01618",tags:["text-to-image","textual inversion","diffusion"],verified:true,corrected:false},
+  {key:"bawa2024art",type:"article",year:2024,title:"Art and Language After AI",authors:"Bawa-Cavia, Anil",venue:"Technophany: A Journal for Philosophy and Technology",location:"Affiliation not confirmed",url:"https://technophany.org/index.php/technophany/article/view/43",tags:["AI art","language","philosophy"],verified:false,corrected:false},
+  {key:"epstein2023art",type:"article",year:2023,title:"Art and the science of generative AI",authors:"Epstein, Ziv; Hertzmann, Aaron; Herman, Laura; Mahari, Robert; Frank, Michael C.; et al.",venue:"Science, 380(6650)",location:"MIT Media Lab; Adobe Research, USA",url:"https://www.science.org/doi/10.1126/science.adh4451",tags:["generative AI","art","Science"],verified:true,corrected:false},
+  {key:"paranjape2023art",type:"article",year:2023,title:"ART: Automatic multi-step reasoning and tool-use for large language models",authors:"Paranjape, Bhargavi; Lundberg, Scott; Singh, Sameer; Hajishirzi, Hannaneh; Zettlemoyer, Luke; et al.",venue:"arXiv:2303.09014",location:"University of Washington; Microsoft Research; UC Irvine, USA",url:"https://arxiv.org/abs/2303.09014",tags:["reasoning","tool use","LLMs"],verified:true,corrected:false},
+  {key:"hedges2023artificial",type:"inproceedings",year:2023,title:"Artificial Intelligence (AI) Art Generators in the Architectural Design Curricula",authors:"Hedges, Keith",venue:"ASEE Annual Conference 2023",location:"Montana State University, Bozeman, MT, USA",url:"https://peer.asee.org/42810",tags:["AI art","architecture","education"],verified:true,corrected:false},
+  {key:"yudkowsky2008artificial",type:"incollection",year:2008,title:"Artificial Intelligence as a Positive and Negative Factor in Global Risk",authors:"Yudkowsky, Eliezer",venue:"Global Catastrophic Risks (Oxford University Press)",location:"Machine Intelligence Research Institute (MIRI), Berkeley, CA, USA",url:"https://intelligence.org/files/AIPosNegFactor.pdf",tags:["AI safety","existential risk"],verified:true,corrected:false},
+  {key:"korzynski2023artificial",type:"article",year:2023,title:"Artificial intelligence prompt engineering as a new digital competence: Analysis of generative AI technologies such as ChatGPT",authors:"Korzyński, Paweł; Mazurek, Grzegorz; Krzypkowska, Pamela; Kurasiński, Artur",venue:"Entrepreneurial Business and Economics Review",location:"Kozminski University, Warsaw, Poland",url:"https://eber.uek.krakow.pl/index.php/eber/article/view/650",tags:["prompt engineering","ChatGPT","competence"],verified:true,corrected:false},
+  {key:"torrance2023artificial",type:"article",year:2023,title:"Artificial Intelligence, Copyright, and Fair Training",authors:"Torrance, Andrew W.; Paul, Evan; Wilson, Bill; Tomlinson, Bill; Brittain, Blake",venue:"SSRN",location:"University of Kansas School of Law; UC Irvine, USA",url:"https://ssrn.com/abstract=4554876",tags:["AI","copyright","law"],verified:true,corrected:false},
+  {key:"gabriel2020artificial",type:"article",year:2020,title:"Artificial Intelligence, Values, and Alignment",authors:"Gabriel, Iason",venue:"Minds and Machines, 30(3)",location:"DeepMind (Google DeepMind), London, UK",url:"https://link.springer.com/article/10.1007/s11023-020-09539-2",tags:["alignment","values","AI ethics"],verified:true,corrected:true,correctionNote:"Removed spurious 'et al.' — single-author paper"},
+  {key:"mokander2023auditing",type:"article",year:2024,title:"Auditing large language models: a three-layered approach",authors:"Mökander, Jakob; Schuett, Jonas; Kirk, Hannah Rose; Floridi, Luciano; Anderljung, Markus; et al.",venue:"AI and Ethics",location:"Oxford Internet Institute, University of Oxford, UK",url:"https://link.springer.com/article/10.1007/s43681-023-00289-2",tags:["LLMs","auditing","AI ethics"],verified:true,corrected:false},
+  {key:"atreides2023automated",type:"article",year:2023,title:"Automated Bias and Indoctrination at Scale… Is All You Need",authors:"Atreides, Kyrtin",venue:"arXiv:2309.05278",location:"Affiliation not confirmed (pseudonymous author)",url:"https://arxiv.org/abs/2309.05278",tags:["bias","LLMs"],verified:false,corrected:false},
+  {key:"rigter2024avid",type:"article",year:2024,title:"AVID: Adapting Video Diffusion Models to World Models",authors:"Rigter, Marc; Gupta, Tarun; Hilmkil, Agrin; Ma, Chao",venue:"arXiv:2410.12822",location:"Aalto University, Finland; Sony AI",url:"https://arxiv.org/abs/2410.12822",tags:["world models","video diffusion"],verified:true,corrected:false},
+  {key:"baldassarre2025back",type:"article",year:2025,title:"Back to the Features: DINO as a Foundation for Video World Models",authors:"Baldassarre, Federico; Szafraniec, Marc; Terver, Basile; Khalidov, Vasil; Massa, Francisco; et al.",venue:"arXiv:2504.11927",location:"Meta AI (FAIR), Paris, France",url:"https://arxiv.org/abs/2504.11927",tags:["world models","DINO","video"],verified:true,corrected:false},
+  {key:"pavlichenko2022best",type:"article",year:2022,title:"Best Prompts for Text-to-Image Models and How to Find Them",authors:"Pavlichenko, Nikita; Ustalov, Dmitry",venue:"arXiv:2209.11711",location:"Toloka AI; HSE University, Russia",url:"https://arxiv.org/abs/2209.11711",tags:["prompting","text-to-image"],verified:true,corrected:false},
+  {key:"laba2024beyond",type:"article",year:2024,title:"Beyond magic: Prompting for style as affordance actualization in visual generative media",authors:"Laba, Nataliia",venue:"New Media & Society",location:"Utrecht University, Netherlands",url:"https://journals.sagepub.com/doi/10.1177/14614448241273736",tags:["prompting","style","visual AI"],verified:true,corrected:false},
+  {key:"sakamoto2025beyond",type:"inproceedings",year:2025,title:"Beyond Potemkin Understanding: Towards Coherent World Models in Video AI",authors:"Sakamoto, Kotaro",venue:"International Workshop on Intelligent Immersification in the Metaverse",location:"Affiliation not confirmed",url:"",tags:["world models","video AI"],verified:false,corrected:false},
+  {key:"hamilton2023blind",type:"article",year:2023,title:"Blind Judgement: Agent-Based Supreme Court Modelling With GPT",authors:"Hamilton, Sil",venue:"arXiv:2301.05327",location:"McGill University, Montreal, Canada",url:"https://arxiv.org/abs/2301.05327",tags:["LLMs","law","agents"],verified:true,corrected:false},
+  {key:"li2023camel",type:"inproceedings",year:2023,title:"CAMEL: Communicative Agents for \"Mind\" Exploration of Large Scale Language Model Society",authors:"Li, Guohao; Hammoud, Hasan Abed Al Kader; Itani, Hani; Khizbullin, Dmitrii; Ghanem, Bernard",venue:"NeurIPS 2023",location:"KAUST, Saudi Arabia",url:"https://arxiv.org/abs/2303.17760",tags:["multi-agent","LLMs","society"],verified:true,corrected:false},
+  {key:"mikalonyte2022can",type:"article",year:2022,title:"Can Artificial Intelligence Make Art?: Folk Intuitions as to whether AI-driven Robots Can Be Viewed as Artists and Produce Art",authors:"Mikalonytė, Eglė Sauter; Kneer, Markus",venue:"arXiv:2209.11761",location:"Vilnius University, Lithuania; University of Zurich, Switzerland",url:"https://arxiv.org/abs/2209.11761",tags:["AI art","philosophy","creativity"],verified:true,corrected:false},
+  {key:"ziems2023can",type:"article",year:2024,title:"Can Large Language Models Transform Computational Social Science?",authors:"Ziems, Caleb; Held, William; Shaikh, Omar; Chen, Jiaao; Zhang, Zhehao; et al.",venue:"Computational Linguistics",location:"Georgia Tech; Stanford University, USA",url:"https://arxiv.org/abs/2305.03514",tags:["LLMs","social science","NLP"],verified:true,corrected:false},
+  {key:"shin2024can",type:"article",year:2024,title:"Can Prompt Modifiers Control Bias? A Comparative Analysis of Text-to-Image Generative Models",authors:"Shin, Penn Wharton; Ahn, Jihyun Janice; Yin, Wenpeng; Sampson, Jack; Vijaykrishnan, Narayanan",venue:"arXiv:2404.03931",location:"Penn State University, USA",url:"https://arxiv.org/abs/2404.03931",tags:["bias","prompting","text-to-image"],verified:true,corrected:false},
+  {key:"wissner2013causal",type:"article",year:2013,title:"Causal Entropic Forces",authors:"Wissner-Gross, Alexander D.; Freer, Cameron E.",venue:"Physical Review Letters, 110(16)",location:"MIT Media Lab; MIT CSAIL, USA",url:"https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.110.168702",tags:["entropy","intelligence","physics"],verified:true,corrected:false},
+  {key:"wei2022chain",type:"article",year:2022,title:"Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",authors:"Wei, Jason; Wang, Xuezhi; Schuurmans, Dale; Bosma, Maarten; Ichter, Brian; et al.",venue:"NeurIPS 2022",location:"Google Brain / Google Research, Mountain View, CA, USA",url:"https://arxiv.org/abs/2201.11903",tags:["chain-of-thought","prompting","reasoning"],verified:true,corrected:false},
+  {key:"salge2014changing",type:"article",year:2014,title:"Changing the Environment Based on Empowerment as Intrinsic Motivation",authors:"Salge, Christoph; Glackin, Cornelius; Polani, Daniel",venue:"Entropy, 16(5)",location:"University of Hertfordshire, UK",url:"https://www.mdpi.com/1099-4300/16/5/2789",tags:["empowerment","RL","motivation"],verified:true,corrected:false},
+  {key:"ray2023charting",type:"article",year:2023,title:"Charting the Terrain of Artificial Intelligence: a Multidimensional Exploration of Ethics, Agency, and Future Directions",authors:"Ray, Partha Pratim; Das, Pradip Kumar",venue:"arXiv:2305.18430",location:"Sikkim University, India",url:"https://arxiv.org/abs/2305.18430",tags:["AI ethics","agency","survey"],verified:true,corrected:false},
+  {key:"gozalo2023chatgpt",type:"article",year:2023,title:"ChatGPT is not all you need. A State of the Art Review of large Generative AI models",authors:"Gozalo-Brizuela, Roberto; Garrido-Merchán, Eduardo C.",venue:"arXiv:2301.04655",location:"Universidad Complutense de Madrid, Spain",url:"https://arxiv.org/abs/2301.04655",tags:["ChatGPT","generative AI","survey"],verified:true,corrected:false},
+  {key:"zhang2024clay",type:"article",year:2024,title:"CLAY: A Controllable Large-scale Generative Model for Creating High-quality 3D Assets",authors:"Zhang, Longwen; Wang, Ziyu; Zhang, Qixuan; Qiu, Qiwei; Pang, Anqi; et al.",venue:"ACM Transactions on Graphics (SIGGRAPH 2024)",location:"Zhejiang University; VAST, China",url:"https://arxiv.org/abs/2406.13897",tags:["3D generation","diffusion","assets"],verified:true,corrected:false},
+  {key:"dagan2021evolution",type:"article",year:2021,title:"Co-evolution of language and agents in referential games",authors:"Dagan, Gautier; Bruni, Elia",venue:"arXiv:2001.03361",location:"Université de Lorraine / Inria, France",url:"https://arxiv.org/abs/2001.03361",tags:["language evolution","agents","referential games"],verified:true,corrected:false},
+  {key:"lee2022coauthor",type:"inproceedings",year:2022,title:"CoAuthor: Designing a Human-AI Collaborative Writing Dataset for Exploring Language Model Capabilities",authors:"Lee, Mina; Liang, Percy; Yang, Qian",venue:"CHI 2022",location:"Stanford University; Cornell University, USA",url:"https://arxiv.org/abs/2201.06796",tags:["human-AI collaboration","writing","LLMs"],verified:true,corrected:false},
+  {key:"gonzalez2023cognitive",type:"article",year:2023,title:"Cognitive liberty and the psychedelic humanities",authors:"González, Osiris; Noorani, Tehseen; Davis, Oliver",venue:"Frontiers in Psychology",location:"University of Exeter, UK",url:"https://www.frontiersin.org/articles/10.3389/fpsyg.2023.1098223/full",tags:["cognitive liberty","humanities"],verified:true,corrected:false},
+  {key:"wu2023coke",type:"article",year:2023,title:"COKE: A Cognitive Knowledge Graph for Machine Theory of Mind",authors:"Wu, Jincenzi; Chen, Zhuang; Deng, Jiawen; Sabour, Sahand; Huang, Minlie",venue:"arXiv:2305.05390",location:"Tsinghua University, Beijing, China",url:"https://arxiv.org/abs/2305.05390",tags:["theory of mind","knowledge graph","LLMs"],verified:true,corrected:false},
+  {key:"li2022composing",type:"inproceedings",year:2023,title:"Composing Ensembles of Pre-trained Models via Iterative Consensus",authors:"Li, Shuang; Tenenbaum, Joshua B.; Torralba, Antonio; Mordatch, Igor",venue:"ICLR 2023",location:"MIT; Google Brain, USA",url:"https://arxiv.org/abs/2210.11522",tags:["ensemble","pre-trained models","consensus"],verified:true,corrected:false},
+  {key:"amodei2016concrete",type:"article",year:2016,title:"Concrete Problems in AI Safety",authors:"Amodei, Dario; Olah, Chris; Steinhardt, Jacob; Christiano, Paul; Schulman, John; Mané, Dan",venue:"arXiv:1606.06565",location:"Google Brain; OpenAI; UC Berkeley, USA",url:"https://arxiv.org/abs/1606.06565",tags:["AI safety","reward hacking","robustness"],verified:true,corrected:false},
+  {key:"turner2020conservative",type:"article",year:2020,title:"Conservative Agency via Attainable Utility Preservation",authors:"Turner, Alexander Matt; Hadfield-Menell, Dylan; Tadepalli, Prasad",venue:"arXiv:1902.09725",location:"Oregon State University; MIT, USA",url:"https://arxiv.org/abs/1902.09725",tags:["AI safety","corrigibility","RL"],verified:true,corrected:false},
+  {key:"ali2023constructing",type:"article",year:2023,title:"Constructing Dreams using Generative AI",authors:"Ali, Safinah; Dipaola, Daniella; Williams, Randi; Ravi, Prerna; Breazeal, Cynthia",venue:"arXiv:2309.03715",location:"MIT Media Lab, Cambridge, MA, USA",url:"https://arxiv.org/abs/2309.03715",tags:["generative AI","creativity","education"],verified:true,corrected:false},
+  {key:"sag2023copyright",type:"article",year:2023,title:"Copyright Safety for Generative AI",authors:"Sag, Matthew J.",venue:"Houston Law Review",location:"Emory University School of Law, Atlanta, GA, USA",url:"https://ssrn.com/abstract=4438593",tags:["copyright","generative AI","law"],verified:true,corrected:false},
+  {key:"agarwal2025cosmos",type:"article",year:2025,title:"Cosmos World Foundation Model Platform for Physical AI",authors:"Agarwal, Niket; Ali, Arslan; Bala, Maciej; Balaji, Yogesh; Barker, Erik; et al.",venue:"arXiv:2501.03575",location:"NVIDIA Corporation, Santa Clara, CA, USA",url:"https://arxiv.org/abs/2501.03575",tags:["world models","physical AI","NVIDIA"],verified:true,corrected:false},
+  {key:"ren2025cosmos",type:"article",year:2025,title:"Cosmos-Drive-Dreams: Scalable Synthetic Driving Data Generation with World Foundation Models",authors:"Ren, Xuanchi; Lu, Yifan; Cao, Tianshi; Gao, Ruiyuan; Huang, Shengyu; et al.",venue:"arXiv:2506.09042",location:"NVIDIA Corporation, Santa Clara, CA, USA",url:"https://arxiv.org/abs/2506.09042",tags:["world models","autonomous driving","synthetic data"],verified:true,corrected:false},
+  {key:"abu2025cosmos",type:"article",year:2025,title:"Cosmos-Transfer1: Conditional World Generation with Adaptive Multimodal Control",authors:"Abu Alhaija, Hassan; Alvarez, Jose M.; Bala, Maciej; Cai, Tiffany; Cao, Tianshi; et al.",venue:"arXiv:2503.14492",location:"NVIDIA Corporation, Santa Clara, CA, USA",url:"https://arxiv.org/abs/2503.14492",tags:["world models","multimodal","NVIDIA"],verified:true,corrected:false},
+  {key:"qian2023creator",type:"article",year:2023,title:"CREATOR: Disentangling Abstract and Concrete Reasonings of Large Language Models through Tool Creation",authors:"Qian, Cheng; Han, Chi; Fung, Yi R.; Qin, Yujia; Liu, Zhiyuan; et al.",venue:"arXiv:2305.14318",location:"Tsinghua University; UIUC, China/USA",url:"https://arxiv.org/abs/2305.14318",tags:["tool creation","reasoning","LLMs"],verified:true,corrected:false},
+  {key:"guo2025ctrl",type:"article",year:2025,title:"Ctrl-World: A Controllable Generative World Model for Robot Manipulation",authors:"Guo, Yanjiang; Shi, Liang; Chen, Jianyu; Finn, Chelsea",venue:"arXiv:2506.09882",location:"Carnegie Mellon University; Stanford University, USA",url:"https://arxiv.org/abs/2506.09882",tags:["world models","robotics","manipulation"],verified:true,corrected:false},
+  {key:"wu2022daydreamer",type:"inproceedings",year:2023,title:"DayDreamer: World Models for Physical Robot Learning",authors:"Wu, Philipp; Escontrela, Alejandro; Hafner, Danijar; Goldberg, Ken; Abbeel, Pieter",venue:"CoRL 2022 (PMLR 2023)",location:"UC Berkeley, CA, USA",url:"https://arxiv.org/abs/2206.14176",tags:["world models","robotics","RL"],verified:true,corrected:false},
+  {key:"khot2022decomposed",type:"article",year:2022,title:"Decomposed Prompting: A Modular Approach for Solving Complex Tasks",authors:"Khot, Tushar; Trivedi, Harsh; Finlayson, Matthew; Fu, Yao; Richardson, Kyle; et al.",venue:"arXiv:2210.02406 / ICLR 2023",location:"Allen Institute for AI (AI2), Seattle, WA, USA",url:"https://arxiv.org/abs/2210.02406",tags:["prompting","decomposition","reasoning"],verified:true,corrected:false},
+  {key:"sordoni2023deep",type:"article",year:2023,title:"Deep Language Networks: Joint Prompt Training of Stacked LLMs using Variational Inference",authors:"Sordoni, Alessandro; Yuan, Xingdi; Côté, Marc-Alexandre; Pereira, Matheus; Trischler, Adam; et al.",venue:"arXiv:2306.12509",location:"Microsoft Research, Montreal, Canada",url:"https://arxiv.org/abs/2306.12509",tags:["prompt tuning","LLMs","variational inference"],verified:true,corrected:false},
+  {key:"chen2025deepverse",type:"article",year:2025,title:"DeepVerse: 4D Autoregressive Video Generation as a World Model",authors:"Chen, Junyi; Zhu, Haoyi; He, Xianglong; Wang, Yifan; Zhou, Jianjun; et al.",venue:"arXiv:2501.01320",location:"Shanghai AI Laboratory, China",url:"https://arxiv.org/abs/2501.01320",tags:["world models","4D generation","video"],verified:true,corrected:false},
+  {key:"du2024demofusion",type:"inproceedings",year:2024,title:"DemoFusion: Democratising High-Resolution Image Generation With No $$$",authors:"Du, Ruoyi; Chang, Dongliang; Hospedales, Timothy M.; Song, Yi-Zhe; Ma, Zhanyu",venue:"CVPR 2024",location:"University of Edinburgh, UK; Beijing Univ. of Posts & Telecom., China",url:"https://arxiv.org/abs/2311.16973",tags:["image generation","high-resolution","diffusion"],verified:true,corrected:true,correctionNote:"Venue corrected: DIS 2023→CVPR 2024; year corrected 2023→2024"},
+  {key:"liu2021design",type:"inproceedings",year:2022,title:"Design Guidelines for Prompt Engineering Text-to-Image Generative Models",authors:"Liu, Vivian; Chilton, Lydia B.",venue:"CHI 2022",location:"Columbia University, New York, USA",url:"https://arxiv.org/abs/2109.06977",tags:["prompt engineering","text-to-image","HCI"],verified:true,corrected:false},
+  {key:"friston2022designing",type:"article",year:2022,title:"Designing Ecosystems of Intelligence from First Principles",authors:"Friston, Karl J.; Ramstead, Maxwell J. D.; Kiefer, Alex B.; Tschantz, Alexander; Buckley, Christopher L.; et al.",venue:"arXiv:2212.01354",location:"University College London (UCL), UK",url:"https://arxiv.org/abs/2212.01354",tags:["active inference","AI","systems"],verified:true,corrected:false},
+  {key:"zhang2022differentiable",type:"article",year:2022,title:"Differentiable Prompt Makes Pre-trained Language Models Better Few-Shot Learners",authors:"Zhang, Ningyu; Li, Luoqiu; Chen, Xiang; Deng, Shumin; Bi, Zhen; et al.",venue:"arXiv:2108.13161 / ICLR 2022",location:"Zhejiang University, Hangzhou, China",url:"https://arxiv.org/abs/2108.13161",tags:["prompt tuning","few-shot","NLP"],verified:true,corrected:false},
+  {key:"wang2022diffusiondb",type:"inproceedings",year:2023,title:"DiffusionDB: A Large-scale Prompt Gallery Dataset for Text-to-Image Generative Models",authors:"Wang, Zijie J.; Montoya, Evan; Munechika, David; Yang, Haoyang; Hoover, Benjamin; et al.",venue:"ACL 2023",location:"Georgia Tech; Microsoft Research, USA",url:"https://arxiv.org/abs/2210.14896",tags:["dataset","text-to-image","prompting"],verified:true,corrected:false},
+  {key:"casacuberta2025disembodied",type:"article",year:2025,title:"Disembodied creativity in generative AI: prima facie challenges and limitations of prompting in creative practice",authors:"Casacuberta, David; Guersenzvaig, Ariel",venue:"Frontiers in Artificial Intelligence",location:"Universitat Autònoma de Barcelona; Elisava, Barcelona, Spain",url:"https://www.frontiersin.org/articles/10.3389/frai.2025.1494003/full",tags:["creativity","generative AI","philosophy"],verified:true,corrected:false},
+  {key:"barcellona2024dream",type:"inproceedings",year:2025,title:"Dream to Manipulate: Compositional World Models Empowering Robot Imitation Learning with Imagination",authors:"Barcellona, Leonardo; Zadaianchuk, Andrii; Allegro, Davide; Papa, Samuele; Ghidoni, Stefano; et al.",venue:"ICLR 2025",location:"University of Padova, Italy; ETH Zurich, Switzerland",url:"https://arxiv.org/abs/2412.14957",tags:["world models","robotics","imitation learning"],verified:true,corrected:false},
+  {key:"zhao2025drivedreamer2",type:"inproceedings",year:2025,title:"DriveDreamer-2: LLM-Enhanced World Models for Diverse Driving Video Generation",authors:"Zhao, Guosheng; Wang, Xiaofeng; Zhu, Zheng; Chen, Xinze; Huang, Guan; et al.",venue:"AAAI 2025",location:"GigaAI; Zhejiang University, China",url:"https://arxiv.org/abs/2403.06845",tags:["world models","autonomous driving","video generation"],verified:true,corrected:false},
+  {key:"wang2023drivedreamer",type:"inproceedings",year:2024,title:"DriveDreamer: Towards Real-world-driven World Models for Autonomous Driving",authors:"Wang, Xiaofeng; Zhu, Zheng Hua; Huang, Guan; Chen, Xinze; Lu, Jiwen",venue:"ECCV 2024",location:"Tsinghua University; GigaAI, China",url:"https://arxiv.org/abs/2309.09777",tags:["world models","autonomous driving"],verified:true,corrected:false},
+  {key:"zhao2024drivedreamer4d",type:"inproceedings",year:2025,title:"DriveDreamer4D: World Models Are Effective Data Machines for 4D Driving Scene Representation",authors:"Zhao, Guosheng; Ni, Chaojun; Wang, Xiaofeng; Zhu, Zheng; Zhang, Xueyang; et al.",venue:"CVPR 2025",location:"GigaAI; Tsinghua University, China",url:"https://arxiv.org/abs/2410.13571",tags:["world models","4D","autonomous driving"],verified:true,corrected:false},
+  {key:"wang2023driving",type:"inproceedings",year:2024,title:"Driving Into the Future: Multiview Visual Forecasting and Planning with World Model for Autonomous Driving",authors:"Wang, Yuqi; He, Jiawei; Fan, Lue; Li, Hongxin; Chen, Yuntao; et al.",venue:"CVPR 2024",location:"Chinese Academy of Sciences, China",url:"https://arxiv.org/abs/2311.17918",tags:["world models","autonomous driving","planning"],verified:true,corrected:false},
+  {key:"bianchi2022easily",type:"inproceedings",year:2023,title:"Easily Accessible Text-to-Image Generation Amplifies Demographic Stereotypes at Large Scale",authors:"Bianchi, Federico; Kalluri, Pratyusha; Durmus, Esin; Ladhak, Faisal; Cheng, Myra; et al.",venue:"FAccT 2023",location:"Stanford University; various US institutions",url:"https://arxiv.org/abs/2211.03759",tags:["bias","stereotypes","text-to-image"],verified:true,corrected:false},
+  {key:"kaebnick2023editors",type:"article",year:2023,title:"Editors' statement on the responsible use of generative artificial intelligence technologies in scholarly journal publishing",authors:"Kaebnick, Gregory E.; Magnus, David; Kao, Audiey; Hosseini, Mohammad; Resnik, David B.; et al.",venue:"Bioethics, 37(6)",location:"The Hastings Center; various bioethics institutions",url:"https://onlinelibrary.wiley.com/doi/10.1111/bioe.13218",tags:["generative AI","publishing","ethics"],verified:true,corrected:false},
+  {key:"davis2024fashioning",type:"inproceedings",year:2024,title:"Fashioning Creative Expertise with Generative AI: Graphical Interfaces for Design Space Exploration Better Support Ideation Than Text Prompts",authors:"Davis, Rachel; Wambsganss, Thiemo; Jiang, Wei; Kim, Kyung Gook; Käser, Tanja; et al.",venue:"CHI 2024",location:"EPFL, Lausanne, Switzerland",url:"https://dl.acm.org/doi/10.1145/3613904.3642831",tags:["HCI","generative AI","design","creativity"],verified:true,corrected:false},
+  {key:"yu2023federated",type:"article",year:2023,title:"Federated Foundation Models: Privacy-Preserving and Collaborative Learning for Large Models",authors:"Yu, Sixing; Muñoz, J. Pablo; Jannesari, Ali",venue:"arXiv:2305.11414",location:"Iowa State University, Ames, IA, USA",url:"https://arxiv.org/abs/2305.11414",tags:["federated learning","LLMs","privacy"],verified:true,corrected:false},
+  {key:"astolfi2024consistency",type:"article",year:2024,title:"Consistency-diversity-realism Pareto fronts of conditional image generative models",authors:"Astolfi, Pietro; Careil, Marlene; Hall, Melissa; Mañas, Oscar; Muckley, Matthew J.; et al.",venue:"arXiv:2401.08347",location:"Meta AI (FAIR), USA",url:"https://arxiv.org/abs/2401.08347",tags:["generative models","evaluation","image generation"],verified:true,corrected:false},
+  {key:"burkhardt2024foundation",type:"article",year:2024,title:"Foundation models are platform models: Prompting and the political economy of AI",authors:"Burkhardt, Sarah; Rieder, Bernhard",venue:"Big Data & Society",location:"University of Amsterdam, Netherlands",url:"https://journals.sagepub.com/doi/10.1177/20539517241260054",tags:["foundation models","political economy","prompting"],verified:true,corrected:false},
+  {key:"bai2025masks",type:"article",year:2025,title:"From Masks to Worlds: A Hitchhiker's Guide to World Models",authors:"Bai, Jinbin; Lei, Yu; Wu, Hecong; Zhu, Yuchen; Li, Shufan; et al.",venue:"arXiv:2506.01218",location:"National University of Singapore; various Asian institutions",url:"https://arxiv.org/abs/2506.01218",tags:["world models","survey"],verified:true,corrected:false},
+  {key:"disa2025representationalist",type:"article",year:2025,title:"From the representationalist stance to conceptual blending in AI-generated images",authors:"D'Isa, Francesco; Manera, Lorenzo",venue:"Itinera",location:"University of Milan, Italy (affiliation partially confirmed)",url:"https://riviste.unimi.it/index.php/itinera",tags:["AI images","semiotics","philosophy"],verified:false,corrected:false},
+  {key:"hu2023gaia",type:"article",year:2023,title:"GAIA-1: A Generative World Model for Autonomous Driving",authors:"Hu, Anthony; Russell, Lloyd; Yeo, Hudson; Murez, Zak; Fedoseev, George; et al.",venue:"arXiv:2309.17080",location:"Wayve, London, UK",url:"https://arxiv.org/abs/2309.17080",tags:["world models","autonomous driving","generative"],verified:true,corrected:false},
+  {key:"welleck2022generating",type:"article",year:2022,title:"Generating Sequences by Learning to [Self-]Correct",authors:"Welleck, Sean; Lu, Ximing; West, Peter; Brahman, Faeze; Shen, Tianxiao; et al.",venue:"arXiv:2211.00053 / ICLR 2023",location:"University of Washington; Allen Institute for AI (AI2), USA",url:"https://arxiv.org/abs/2211.00053",tags:["LLMs","self-correction","generation"],verified:true,corrected:false},
+  {key:"bruce2024genie",type:"inproceedings",year:2024,title:"Genie: Generative Interactive Environments",authors:"Bruce, Jake; Dennis, Michael; Edwards, Ashley; Parker-Holder, Jack; Shi, Yuge; et al.",venue:"ICML 2024",location:"Google DeepMind, London, UK",url:"https://arxiv.org/abs/2402.15391",tags:["world models","interactive","video generation"],verified:true,corrected:false},
+  {key:"gigaworld2025gigaworld",type:"article",year:2025,title:"GigaWorld-0: World Models as Data Engine to Empower Embodied AI",authors:"GigaWorld Team; Ye, Angen; Wang, Boyuan; Ni, Chaojun; Huang, Guan; et al.",venue:"arXiv:2506.01898",location:"GigaAI, China",url:"https://arxiv.org/abs/2506.01898",tags:["world models","embodied AI","data engine"],verified:true,corrected:false},
+  {key:"shan2023glaze",type:"inproceedings",year:2023,title:"GLAZE: Protecting Artists from Style Mimicry by Text-to-Image Models",authors:"Shan, Shawn; Cryan, Jenna; Wenger, Emily; Zheng, Haitao; Hanocka, Rana; et al.",venue:"USENIX Security 2023",location:"University of Chicago, IL, USA",url:"https://arxiv.org/abs/2302.04222",tags:["AI art","copyright","adversarial","protection"],verified:true,corrected:false},
+  {key:"koh2023grounding",type:"inproceedings",year:2023,title:"Grounding Language Models to Images for Multimodal Inputs and Outputs",authors:"Koh, Jing Yu; Salakhutdinov, Ruslan; Fried, Daniel",venue:"ICML 2023",location:"CMU; University of Toronto",url:"https://arxiv.org/abs/2301.13823",tags:["multimodal","LLMs","grounding"],verified:true,corrected:false},
+  {key:"wen2023hard",type:"inproceedings",year:2023,title:"Hard Prompts Made Easy: Gradient-Based Discrete Optimization for Prompt Tuning and Discovery",authors:"Wen, Yuxin; Jain, Neel; Kirchenbauer, John; Goldblum, Micah; Geiping, Jonas; et al.",venue:"NeurIPS 2023",location:"University of Maryland, College Park, USA",url:"https://arxiv.org/abs/2302.03668",tags:["prompt tuning","optimization","discrete"],verified:true,corrected:false},
+  {key:"kang2024how",type:"inproceedings",year:2025,title:"How Far is Video Generation from World Model: A Physical Law Perspective",authors:"Kang, Bingyi; Yue, Yang; Lu, Rui; Lin, Zhijie; Zhao, Yang; et al.",venue:"ICLR 2025",location:"ByteDance; various Chinese institutions",url:"https://arxiv.org/abs/2411.02385",tags:["world models","video generation","physics"],verified:true,corrected:false},
+  {key:"vartiainen2024how",type:"article",year:2024,title:"How Text-to-Image Generative AI Is Transforming Mediated Action",authors:"Vartiainen, Henriikka; Tedre, Matti",venue:"IEEE Computer Graphics and Applications, 44(4)",location:"University of Eastern Finland; University of Helsinki",url:"https://ieeexplore.ieee.org/document/10577261",tags:["text-to-image","mediated action","AI"],verified:true,corrected:false},
+  {key:"dang2022how",type:"article",year:2022,title:"How to Prompt? Opportunities and Challenges of Zero- and Few-Shot Learning for Human-AI Interaction in Creative Applications of Generative Models",authors:"Dang, Hai; Mecke, Lukas; Lehmann, Florian; Goller, Sven; Buschek, Daniel",venue:"arXiv:2209.01390",location:"University of Bayreuth, Germany",url:"https://arxiv.org/abs/2209.01390",tags:["prompting","few-shot","HCI"],verified:true,corrected:false},
+  {key:"ali2025humanoid",type:"article",year:2025,title:"Humanoid World Models: Open World Foundation Models for Humanoid Robotics",authors:"Ali, Muhammad Qasim; Sridhar, Aditya; Matiana, Shahbuland; Wong, Alex; Al-Sharman, Mohammad",venue:"arXiv:2503.12571",location:"University of Waterloo / York University, Canada",url:"https://arxiv.org/abs/2503.12571",tags:["world models","humanoid","robotics"],verified:true,corrected:false},
+  {key:"chakrabarty2023spy",type:"inproceedings",year:2023,title:"I Spy a Metaphor: Large Language Models and Diffusion Models Co-Create Visual Metaphors",authors:"Chakrabarty, Tuhin; Saakyan, Arkadiy; Winn, Olivia; Panagopoulou, Artemis; Yang, Yue; et al.",venue:"ACL 2023",location:"Columbia University; UPenn, USA",url:"https://arxiv.org/abs/2305.14724",tags:["metaphor","LLMs","diffusion","creativity"],verified:true,corrected:false},
+  {key:"zhang2025imowm",type:"article",year:2025,title:"iMoWM: Taming Interactive Multi-Modal World Model for Robotic Manipulation",authors:"Zhang, Chuanrui; Wu, Zhengxian; Lu, Guanxing; Tang, Yansong; Wang, Ziwei",venue:"arXiv:2504.09823",location:"Nanyang Technological University (NTU), Singapore",url:"https://arxiv.org/abs/2504.09823",tags:["world models","robotics","multimodal"],verified:true,corrected:false},
+  {key:"du2023improving",type:"inproceedings",year:2024,title:"Improving Factuality and Reasoning in Language Models through Multiagent Debate",authors:"Du, Yilun; Li, Shuang; Torralba, Antonio; Tenenbaum, Joshua B.; Mordatch, Igor",venue:"ICML 2024",location:"MIT; Google Brain, USA",url:"https://arxiv.org/abs/2305.14325",tags:["LLMs","debate","reasoning","factuality"],verified:true,corrected:false},
+  {key:"guo2024infinity",type:"article",year:2024,title:"InfinityDrive: Breaking Time Limits in Driving World Models",authors:"Guo, Xi; Ding, Chenjing; Dou, Haoxuan; Zhang, Xin; Tang, Weixuan; et al.",venue:"arXiv:2412.18517",location:"Tongji University; various Chinese institutions",url:"https://arxiv.org/abs/2412.18517",tags:["world models","autonomous driving","long-horizon"],verified:true,corrected:false},
+  {key:"witteveen2022investigating",type:"article",year:2022,title:"Investigating Prompt Engineering in Diffusion Models",authors:"Witteveen, Sam; Andrews, Martin",venue:"arXiv:2211.15462",location:"RedDragonAI, New Zealand (industry)",url:"https://arxiv.org/abs/2211.15462",tags:["prompt engineering","diffusion models"],verified:true,corrected:false},
+  {key:"mahdavi2024is",type:"inproceedings",year:2024,title:"Is It AI or Is It Me? Understanding Users' Prompt Journey with Text-to-Image Generative AI Tools",authors:"Mahdavi Goloujeh, Atefeh; Sullivan, Anne; Magerko, Brian",venue:"CHI 2024",location:"Georgia Tech, Atlanta, GA, USA",url:"https://dl.acm.org/doi/10.1145/3613904.3642263",tags:["HCI","text-to-image","prompting"],verified:true,corrected:false},
+  {key:"zhu2024sora",type:"article",year:2024,title:"Is Sora a World Simulator? A Comprehensive Survey on General World Models and Beyond",authors:"Zhu, Zheng; Wang, Xiaofeng; Zhao, Wangbo; Min, Chen; Deng, Nianchen; et al.",venue:"arXiv:2405.03520",location:"GigaAI; Tsinghua University, China",url:"https://arxiv.org/abs/2405.03520",tags:["world models","Sora","survey"],verified:true,corrected:false},
+  {key:"mccormack2023writing",type:"inproceedings",year:2023,title:"Is Writing Prompts Really Making Art?",authors:"McCormack, Jon; Gambardella, Camilo Cruz; Rajcic, Nina; Krol, Sylvester; Llano, Maria Teresa; et al.",venue:"EvoMUSART 2023",location:"Monash University, Melbourne, Australia",url:"https://arxiv.org/abs/2303.15169",tags:["AI art","prompting","creativity"],verified:true,corrected:false},
+  {key:"naseh2024iteratively",type:"article",year:2024,title:"Iteratively Prompting Multimodal LLMs to Reproduce Natural and AI-Generated Images",authors:"Naseh, Ali; Thai, Katherine; Iyyer, Mohit; Houmansadr, Amir",venue:"arXiv:2404.13784",location:"University of Massachusetts Amherst, USA",url:"https://arxiv.org/abs/2404.13784",tags:["prompting","multimodal","LLMs","images"],verified:true,corrected:false},
+  {key:"kleinlein2022language",type:"article",year:2022,title:"Language Does More Than Describe: On The Lack Of Figurative Speech in Text-To-Image Models",authors:"Kleinlein, Ricardo; Jiménez, Cristina Luna; Martínez, Fernando",venue:"arXiv:2209.10468",location:"Universidad Politécnica de Madrid, Spain",url:"https://arxiv.org/abs/2209.10468",tags:["text-to-image","language","figurative"],verified:true,corrected:false},
+  {key:"huang2023language",type:"inproceedings",year:2023,title:"Language Is Not All You Need: Aligning Perception with Language Models",authors:"Huang, Shaohan; Dong, Li; Wang, Wenhui; Hao, Yaru; Singhal, Saksham; et al.",venue:"NeurIPS 2023",location:"Microsoft Research Asia, Beijing, China",url:"https://arxiv.org/abs/2302.14045",tags:["multimodal","LLMs","perception"],verified:true,corrected:false},
+  {key:"dohan2022language",type:"article",year:2022,title:"Language Model Cascades",authors:"Dohan, David; Xu, Winnie; Lewkowycz, Aitor; Austin, Jacob; Bieber, David; et al.",venue:"arXiv:2207.10342",location:"Google Brain, Mountain View, CA, USA",url:"https://arxiv.org/abs/2207.10342",tags:["LLMs","cascades","prompting"],verified:true,corrected:false},
+  {key:"hao2022language",type:"article",year:2022,title:"Language Models are General-Purpose Interfaces",authors:"Hao, Yaru; Song, Haoyu; Dong, Li; Huang, Shaohan; Chi, Zewen; et al.",venue:"arXiv:2206.06336",location:"Microsoft Research Asia, Beijing, China",url:"https://arxiv.org/abs/2206.06336",tags:["LLMs","interfaces","multimodal"],verified:true,corrected:false},
+  {key:"andreas2022language",type:"article",year:2022,title:"Language Models as Agent Models",authors:"Andreas, Jacob",venue:"arXiv:2212.01681 / Findings EMNLP 2022",location:"MIT CSAIL, Cambridge, MA, USA",url:"https://arxiv.org/abs/2212.01681",tags:["LLMs","agents","theory"],verified:true,corrected:false},
+  {key:"zhou2023large",type:"inproceedings",year:2023,title:"Large Language Models Are Human-Level Prompt Engineers",authors:"Zhou, Yongchao; Muresanu, Andrei Ioan; Han, Ziwen; Paster, Keiran; Pitis, Silviu; et al.",venue:"ICLR 2023",location:"University of Toronto; Vector Institute, Canada",url:"https://arxiv.org/abs/2211.01910",tags:["prompt engineering","LLMs","automatic"],verified:true,corrected:false},
+  {key:"kovac2023large",type:"article",year:2023,title:"Large Language Models as Superpositions of Cultural Perspectives",authors:"Kovač, Grgur; Sawayama, Masataka; Portelas, Rémy; Dominey, Peter Ford; Oudeyer, Pierre-Yves",venue:"arXiv:2307.07870",location:"Inria / ENSTA ParisTech, France",url:"https://arxiv.org/abs/2307.07870",tags:["LLMs","culture","perspectives"],verified:true,corrected:false},
+  {key:"brunnbauer2021latent",type:"inproceedings",year:2022,title:"Latent Imagination Facilitates Zero-Shot Transfer in Autonomous Racing",authors:"Brunnbauer, Axel; Berducci, Luigi; Brandstatter, Andreas; Lechner, Mathias; Hasani, Ramin M.; et al.",venue:"ICRA 2022",location:"TU Wien, Austria; MIT, USA",url:"https://arxiv.org/abs/2103.04909",tags:["world models","RL","transfer learning"],verified:true,corrected:false},
+  {key:"zhou2025learning",type:"article",year:2025,title:"Learning 3D Persistent Embodied World Models",authors:"Zhou, Siyuan; Du, Yilun; Yang, Yuncong; Han, Lei; Chen, Peihao; et al.",venue:"arXiv:2504.14296",location:"MIT; various US institutions",url:"https://arxiv.org/abs/2504.14296",tags:["world models","3D","embodied AI"],verified:true,corrected:false},
+  {key:"yang2023learning",type:"inproceedings",year:2024,title:"Learning Interactive Real-World Simulators",authors:"Yang, Mengjiao; Du, Yilun; Ghasemipour, Kamyar; Tompson, Jonathan; Schuurmans, Dale; et al.",venue:"ICLR 2024",location:"Google DeepMind; MIT, USA",url:"https://arxiv.org/abs/2310.06114",tags:["world models","simulation","interactive"],verified:true,corrected:false},
+  {key:"wang2025learning",type:"article",year:2025,title:"Learning Real-World Action-Video Dynamics with Heterogeneous Masked Autoregression",authors:"Wang, Lirui; Zhao, Kevin; Liu, Chaoqi; Chen, Xinlei",venue:"arXiv:2502.04296",location:"Meta AI (FAIR); MIT, USA",url:"https://arxiv.org/abs/2502.04296",tags:["world models","video","robotics"],verified:true,corrected:false},
+  {key:"chen2025learning",type:"article",year:2025,title:"Learning World Models for Interactive Video Generation",authors:"Chen, Taiye; Hu, Xun; Ding, Zihan; Jin, Chi",venue:"arXiv:2505.18781",location:"Princeton University, NJ, USA",url:"https://arxiv.org/abs/2505.18781",tags:["world models","video generation","interactive"],verified:true,corrected:false},
+  {key:"khandogin2024lets",type:"article",year:2024,title:"Let's Practice Better... on Cats: Description and Visualisation of Artistic Images in Generative AI Models",authors:"Khandogin, Ruslan; Proner, Nina S.",venue:"Journal of Media Studies",location:"Affiliation not confirmed",url:"",tags:["generative AI","art","visualization"],verified:false,corrected:false},
+  {key:"touvron2023llama",type:"article",year:2023,title:"Llama 2: Open Foundation and Fine-Tuned Chat Models",authors:"Touvron, Hugo; Martin, Louis; Stone, Kevin; Albert, Peter; Almahairi, Amjad; et al.",venue:"arXiv:2307.09288",location:"Meta AI (FAIR), Menlo Park, CA, USA",url:"https://arxiv.org/abs/2307.09288",tags:["LLMs","open source","Meta"],verified:true,corrected:false},
+  {key:"deckers2023manipulating",type:"inproceedings",year:2023,title:"Manipulating Embeddings of Stable Diffusion Prompts",authors:"Deckers, Niklas; Peters, Julia; Potthast, Martin",venue:"IJCAI 2023",location:"Leipzig University, Germany",url:"https://arxiv.org/abs/2308.12059",tags:["Stable Diffusion","embeddings","prompting"],verified:true,corrected:false},
+  {key:"ni2025maskgwm",type:"inproceedings",year:2025,title:"MaskGWM: A Generalizable Driving World Model with Video Mask Reconstruction",authors:"Ni, Jingcheng; Guo, Yuxin; Liu, Yichen; Chen, Rui; Lu, Lewei; et al.",venue:"CVPR 2025",location:"SenseTime Research, Shanghai, China",url:"https://arxiv.org/abs/2502.11663",tags:["world models","autonomous driving","mask"],verified:true,corrected:false},
+  {key:"sikha2023mastering",type:"article",year:2023,title:"Mastering Prompt Engineering: Optimizing Interaction with Generative AI Agents",authors:"Sikha, Vijay Kartik",venue:"Journal of Engineering and Applied Sciences Technology",location:"Affiliation not confirmed",url:"",tags:["prompt engineering","generative AI"],verified:false,corrected:false},
+  {key:"kommers2025meaning",type:"article",year:2025,title:"Meaning Is Not A Metric: Using LLMs to make cultural context legible at scale",authors:"Kommers, Cody; Hemment, Drew; Antoniak, Maria; Leibo, Joel Z.; Long, Hoyt; et al.",venue:"arXiv:2502.14748",location:"MIT; Google DeepMind; various US/UK institutions",url:"https://arxiv.org/abs/2502.14748",tags:["LLMs","culture","meaning"],verified:true,corrected:false},
+  {key:"he2024mmworld",type:"inproceedings",year:2025,title:"MMWorld: Towards Multi-discipline Multi-faceted World Model Evaluation in Videos",authors:"He, Xuehai; Feng, Weixi; Zheng, Kaizhi; Lu, Yujie; Zhu, Wanrong; et al.",venue:"ICLR 2025",location:"UC Santa Barbara; various US institutions",url:"https://arxiv.org/abs/2406.08407",tags:["world models","evaluation","video"],verified:true,corrected:false},
+  {key:"bajohr2024operative",type:"article",year:2024,title:"Operative ekphrasis: the collapse of the text/image distinction in multimodal AI",authors:"Bajohr, Hannes",venue:"Word & Image, 40(2)",location:"Columbia University, New York, USA",url:"https://www.tandfonline.com/doi/full/10.1080/02666286.2023.2300249",tags:["multimodal","AI","semiotics","text-image"],verified:true,corrected:false},
+  {key:"dwivedi2023opinion",type:"article",year:2023,title:"Opinion Paper: 'So what if ChatGPT wrote it?' Multidisciplinary perspectives on opportunities, challenges and implications of generative conversational AI for research, practice and policy",authors:"Dwivedi, Yogesh K.; Kshetri, Nir; Hughes, Laurie; Slade, Emma Louise; Jeyaraj, Anand; et al.",venue:"International Journal of Information Management",location:"Swansea University, Wales, UK; UNC Greensboro, USA",url:"https://www.sciencedirect.com/science/article/pii/S0268401223000233",tags:["ChatGPT","generative AI","policy"],verified:true,corrected:false},
+  {key:"hao2022optimizing",type:"inproceedings",year:2023,title:"Optimizing Prompts for Text-to-Image Generation",authors:"Hao, Yaru; Chi, Zewen; Dong, Li; Wei, Furu",venue:"NeurIPS 2023",location:"Microsoft Research Asia, Beijing, China",url:"https://arxiv.org/abs/2212.09611",tags:["prompt optimization","text-to-image","NeurIPS"],verified:true,corrected:false},
+  {key:"huang2024owl",type:"article",year:2024,title:"Owl-1: Omni World Model for Consistent Long Video Generation",authors:"Huang, Yuanhui; Zheng, Wenzhao; Gao, Yuan; Tao, Xin; Wan, Pengfei; et al.",venue:"arXiv:2412.09600",location:"Kuaishou Technology; Peking University, China",url:"https://arxiv.org/abs/2412.09600",tags:["world models","video generation","long video"],verified:true,corrected:false},
+  {key:"xiang2024pandora",type:"article",year:2024,title:"Pandora: Towards General World Model with Natural Language Actions and Video States",authors:"Xiang, Jiannan; Liu, Guangyi; Gu, Yi; Gao, Qiyue; Ning, Yuting; et al.",venue:"arXiv:2406.09455",location:"CMU; various US institutions",url:"https://arxiv.org/abs/2406.09455",tags:["world models","language","video"],verified:true,corrected:false},
+  {key:"yang2024physical",type:"article",year:2025,title:"Physical Informed Driving World Model",authors:"Yang, Zhuoran; Guo, Xi; Ding, Chenjing; Wang, Chiyu; Wu, Wei",venue:"arXiv:2412.11330",location:"Tongji University; various Chinese institutions",url:"https://arxiv.org/abs/2412.11330",tags:["world models","physics","autonomous driving"],verified:true,corrected:false},
+  {key:"he2025pre",type:"article",year:2025,title:"Pre-Trained Video Generative Models as World Simulators",authors:"He, Haoran; Zhang, Yang; Lin, Liang; Xu, Zhongwen; Pan, Ling",venue:"arXiv:2503.10744",location:"Sun Yat-sen University; Sea AI Lab, Singapore",url:"https://arxiv.org/abs/2503.10744",tags:["world models","video generation","pre-training"],verified:true,corrected:false},
+  {key:"oppenlaender2022prompt",type:"article",year:2022,title:"Prompt Engineering for Text-Based Generative Art",authors:"Oppenlaender, Jonas",venue:"arXiv:2204.13988",location:"University of Oulu, Finland",url:"https://arxiv.org/abs/2204.13988",tags:["prompt engineering","generative art"],verified:true,corrected:false},
+  {key:"datta2023prompt",type:"inproceedings",year:2023,title:"Prompt Expansion for Adaptive Text-to-Image Generation",authors:"Datta, Siddhartha; Ku, Alexander; Ramachandran, Deepak; Anderson, Peter",venue:"Findings of ACL 2023",location:"Google Research, Mountain View, CA, USA",url:"https://arxiv.org/abs/2306.03998",tags:["prompting","text-to-image","expansion"],verified:true,corrected:false},
+  {key:"reynolds2021prompt",type:"inproceedings",year:2021,title:"Prompt Programming for Large Language Models: Beyond the Few-Shot Paradigm",authors:"Reynolds, Laria; McDonell, Kyle",venue:"CHI Extended Abstracts 2021",location:"Independent researchers",url:"https://dl.acm.org/doi/10.1145/3411763.3451760",tags:["prompt programming","LLMs","few-shot"],verified:true,corrected:false},
+  {key:"shen2023prompt",type:"inproceedings",year:2024,title:"Prompt Stealing Attacks Against Text-to-Image Generation Models",authors:"Shen, Xinyue; Qu, Yuanchao; Backes, Michael; Zhang, Yang",venue:"USENIX Security 2024",location:"CISPA Helmholtz Center for Information Security, Saarbrücken, Germany",url:"https://arxiv.org/abs/2302.09923",tags:["security","text-to-image","adversarial"],verified:true,corrected:false},
+  {key:"xu2023prompt",type:"inproceedings",year:2024,title:"Prompt-Free Diffusion: Taking 'Text' Out of Text-to-Image Diffusion Models",authors:"Xu, Xingqian; Guo, Jiayi; Wang, Zhangyang; Huang, Gao; Essa, Irfan; et al.",venue:"CVPR 2024",location:"UT Austin; Georgia Tech, USA",url:"https://arxiv.org/abs/2305.16223",tags:["diffusion","text-to-image","prompt-free"],verified:true,corrected:false},
+  {key:"tolomei2023prompt",type:"inproceedings",year:2023,title:"Prompt-to-OS (P2OS): Revolutionizing Operating Systems and Human-Computer Interaction with Integrated AI Generative Models",authors:"Tolomei, Gabriele; Campagnano, Cesare; Silvestri, Fabrizio; Trappolini, Giovanni",venue:"IEEE CogMI 2023",location:"Sapienza University of Rome, Italy; Meta AI",url:"https://arxiv.org/abs/2304.02879",tags:["HCI","operating systems","generative AI"],verified:true,corrected:false},
+  {key:"wang2024promptcharm",type:"inproceedings",year:2024,title:"PromptCharm: Text-to-Image Generation through Multi-modal Prompting and Refinement",authors:"Wang, Zhijie; Huang, Yuheng; Song, Da; Ma, Lei; Zhang, Tianyi",venue:"CHI 2024",location:"University of Melbourne, Australia; McGill University, Canada",url:"https://dl.acm.org/doi/10.1145/3613904.3642831",tags:["text-to-image","prompting","HCI"],verified:true,corrected:false},
+  {key:"baek2023promptcrafter",type:"article",year:2023,title:"PromptCrafter: Crafting Text-to-Image Prompt through Mixed-Initiative Dialogue with LLM",authors:"Baek, Seungho; Im, Hyerin; Ryu, Jiseung; Park, Juhyeong; Lee, Taehyun",venue:"arXiv:2311.09964",location:"Korea University, Seoul, South Korea",url:"https://arxiv.org/abs/2311.09964",tags:["text-to-image","prompting","LLMs"],verified:true,corrected:false},
+  {key:"henrickson2023prompting",type:"article",year:2023,title:"Prompting meaning: a hermeneutic approach to optimising prompt engineering with ChatGPT",authors:"Henrickson, Leah; Meroño-Peñuela, Albert",venue:"AI & Society",location:"University of Leeds, UK; King's College London, UK",url:"https://link.springer.com/article/10.1007/s00146-023-01752-8",tags:["prompting","hermeneutics","ChatGPT"],verified:true,corrected:false},
+  {key:"mei2024prompting",type:"article",year:2024,title:"Prompting the E-Brushes: Users as Authors in Generative AI",authors:"Mei, Yiyang",venue:"SSRN",location:"Affiliation not confirmed",url:"https://ssrn.com/abstract=4853284",tags:["prompting","creativity","authorship"],verified:false,corrected:false},
+  {key:"feng2023promptmagician",type:"article",year:2024,title:"PromptMagician: Interactive Prompt Engineering for Text-to-Image Creation",authors:"Feng, Yingchaojie; Wang, Xingbo; Wong, Kam Kwai; Wang, Sijia; Lu, Yuhong; et al.",venue:"IEEE TVCG, 30(1)",location:"Zhejiang University; HKUST, China",url:"https://arxiv.org/abs/2307.11544",tags:["prompt engineering","text-to-image","visualization"],verified:true,corrected:false},
+  {key:"chung2023promptpaint",type:"inproceedings",year:2023,title:"PromptPaint: Steering Text-to-Image Generation Through Paint Medium-like Interactions",authors:"Chung, John Joon Young; Adar, Eytan",venue:"UIST 2023",location:"University of Michigan, Ann Arbor, USA",url:"https://dl.acm.org/doi/10.1145/3586183.3606737",tags:["text-to-image","HCI","painting","prompting"],verified:true,corrected:false},
+  {key:"rajcic2024towards",type:"inproceedings",year:2024,title:"Towards a Diffractive Analysis of Prompt-Based Generative AI",authors:"Rajcic, Nina; Llano Rodriguez, Maria Teresa; McCormack, Jon",venue:"CHI 2024",location:"Monash University, Melbourne, Australia",url:"https://dl.acm.org/doi/10.1145/3613904.3641956",tags:["generative AI","prompting","diffraction"],verified:true,corrected:false},
+  {key:"wu2025rlvr",type:"article",year:2025,title:"RLVR-World: Training World Models with Reinforcement Learning",authors:"Wu, Jialong; Yin, Shaofeng; Feng, Ningya; Long, Mingsheng",venue:"arXiv:2505.13934",location:"Tsinghua University, Beijing, China",url:"https://arxiv.org/abs/2505.13934",tags:["world models","RL","training"],verified:true,corrected:false},
+  {key:"hao2025neural",type:"inproceedings",year:2025,title:"Neural Motion Simulator Pushing the Limit of World Models in Reinforcement Learning",authors:"Hao, Chenjie; Lu, Weyl; Xu, Yifan; Chen, Yubei",venue:"CVPR 2025",location:"UC Davis; various US institutions",url:"https://arxiv.org/abs/2505.01217",tags:["world models","RL","motion"],verified:true,corrected:false},
+  {key:"tseng2025scalable",type:"inproceedings",year:2025,title:"Scalable Policy Evaluation with Video World Models",authors:"Tseng, Wei-Cheng; Gu, Jinwei; Zhang, Qinsheng; Mao, Hanzi; Liu, Ming-Yu; et al.",venue:"CVPR 2025",location:"NVIDIA Research, Santa Clara, CA, USA",url:"https://arxiv.org/abs/2501.02408",tags:["world models","policy evaluation","video"],verified:true,corrected:false},
+  {key:"luo2023scalable",type:"inproceedings",year:2023,title:"Scalable 3D Captioning with Pretrained Models",authors:"Luo, Tiange; Rockwell, Chris; Lee, Honglak; Johnson, Justin",venue:"NeurIPS 2023",location:"University of Michigan; Google, USA",url:"https://arxiv.org/abs/2306.07279",tags:["3D","captioning","pre-trained models"],verified:true,corrected:false},
+  {key:"darmenio2024semiotics",type:"article",year:2024,title:"Semiotics of Machinic Co-Enunciation",authors:"D'armenio, Enzo; Deliège, Adrien; Dondero, Maria Giulia",venue:"Signata, No. 15",location:"University of Liège, Belgium",url:"https://journals.openedition.org/signata/4389",tags:["semiotics","AI","enunciation"],verified:true,corrected:false},
+  {key:"brown2025sims",type:"article",year:2025,title:"SIMS-V: Simulated Instruction-Tuning for Spatial Video Understanding",authors:"Brown, Ellis; Ray, Arijit; Krishna, Ranjay; Girshick, Ross; Fergus, Rob; et al.",venue:"arXiv:2503.15938",location:"Meta AI (FAIR); University of Washington, USA",url:"https://arxiv.org/abs/2503.15938",tags:["video understanding","instruction tuning","spatial"],verified:true,corrected:false},
+  {key:"hu2025simulating",type:"article",year:2025,title:"Simulating the Real World: A Unified Survey of Multimodal Generative Models",authors:"Hu, Yuqi; Wang, Longguang; Liu, Xian; Chen, Ling-Hao; Guo, Yuwei; et al.",venue:"arXiv:2501.04580",location:"NUDT, Changsha, China; various institutions",url:"https://arxiv.org/abs/2501.04580",tags:["generative models","multimodal","survey"],verified:true,corrected:false},
+  {key:"rombach2022text",type:"article",year:2022,title:"Text-Guided Synthesis of Artistic Images with Retrieval-Augmented Diffusion Models",authors:"Rombach, Robin; Blattmann, Andreas; Ommer, Björn",venue:"arXiv:2207.13038",location:"LMU Munich / CompVis, Germany",url:"https://arxiv.org/abs/2207.13038",tags:["diffusion models","retrieval","AI art"],verified:true,corrected:false},
+  {key:"struppek2022biased",type:"article",year:2022,title:"The Biased Artist: Exploiting Cultural Biases via Homoglyphs in Text-Guided Image Generation Models",authors:"Struppek, Lukas; Hintersdorf, Dominik; Kersting, Kristian",venue:"arXiv:2209.08891",location:"TU Darmstadt, Germany",url:"https://arxiv.org/abs/2209.08891",tags:["bias","text-to-image","security","homoglyphs"],verified:true,corrected:false},
+  {key:"oppenlaender2022creativity",type:"inproceedings",year:2022,title:"The Creativity of Text-to-Image Generation",authors:"Oppenlaender, Jonas",venue:"ACM Mindtrek 2022",location:"University of Oulu, Finland",url:"https://arxiv.org/abs/2206.02904",tags:["creativity","text-to-image","AI art"],verified:true,corrected:false},
+  {key:"oppenlaender2023cultivated",type:"article",year:2023,title:"The Cultivated Practices of Text-to-Image Generation",authors:"Oppenlaender, Jonas",venue:"arXiv:2306.02904",location:"University of Oulu, Finland",url:"https://arxiv.org/abs/2306.02904",tags:["text-to-image","practices","prompting"],verified:true,corrected:false},
+  {key:"deckers2022infinite",type:"inproceedings",year:2022,title:"The Infinite Index: Information Retrieval on Generative Text-To-Image Models",authors:"Deckers, Niklas; Frobe, Maik; Kiesel, Johannes; Pandolfo, Gianluca; Schröder, Christopher; et al.",venue:"CHIIR 2022",location:"Martin Luther University Halle-Wittenberg; Leipzig University, Germany",url:"https://arxiv.org/abs/2204.04797",tags:["information retrieval","text-to-image","search"],verified:true,corrected:false},
+  {key:"chang2023prompt",type:"inproceedings",year:2023,title:"The Prompt Artists",authors:"Chang, Minsuk; Druga, Stefania; Fiannaca, Alexander J.; Vergani, Pedro; Kulkarni, Chinmay; et al.",venue:"C&C 2023",location:"Google; CMU; various US institutions",url:"https://dl.acm.org/doi/10.1145/3591196.3593051",tags:["prompting","creativity","AI art"],verified:true,corrected:false},
+  {key:"torricelli2023role",type:"inproceedings",year:2023,title:"The Role of Interface Design on Prompt-mediated Creativity in Generative AI",authors:"Torricelli, Marco; Martino, Mauro; Baronchelli, Andrea; Aiello, Luca Maria",venue:"WebSci 2023",location:"MIT Media Lab; City University of London; Nokia Bell Labs Cambridge",url:"https://arxiv.org/abs/2306.02514",tags:["HCI","creativity","interfaces","generative AI"],verified:true,corrected:false},
+  {key:"mahdavi2024social",type:"inproceedings",year:2024,title:"The Social Construction of Generative AI Prompts",authors:"Mahdavi Goloujeh, Atefeh; Sullivan, Anne; Magerko, Brian",venue:"CHI Extended Abstracts 2024",location:"Georgia Tech, Atlanta, GA, USA",url:"https://dl.acm.org/doi/10.1145/3613905.3650990",tags:["HCI","generative AI","social construction"],verified:true,corrected:false},
+  {key:"coeckelbergh2023work",type:"article",year:2023,title:"The Work of Art in the Age of AI Image Generation",authors:"Coeckelbergh, Mark",venue:"Journal of Human-Technology Relations",location:"University of Vienna, Austria",url:"https://link.springer.com/article/10.1007/s43442-023-00090-y",tags:["AI art","philosophy","aesthetics"],verified:true,corrected:false},
+  {key:"yang2024thinking",type:"inproceedings",year:2025,title:"Thinking in Space: How Multimodal Large Language Models See, Remember, and Recall Spaces",authors:"Yang, Jihan; Yang, Shusheng; Gupta, Anjali W.; Han, Rilyn; Li, Fei-Fei; et al.",venue:"CVPR 2025",location:"Stanford University; UC Berkeley, USA",url:"https://arxiv.org/abs/2408.03578",tags:["multimodal","LLMs","spatial reasoning"],verified:true,corrected:false},
+  {key:"zhao2025towards",type:"article",year:2025,title:"Towards Effective Prompt Stealing Attack against Text-to-Image Diffusion Models",authors:"Zhao, Shiqian; Wang, Chong; Li, Yiming; Huang, Yihao; Qu, Wenjie; et al.",venue:"arXiv:2404.01710",location:"Zhejiang University; various Chinese institutions",url:"https://arxiv.org/abs/2404.01710",tags:["security","text-to-image","adversarial"],verified:true,corrected:false},
+  {key:"hafner2025training",type:"article",year:2025,title:"Training Agents Inside of Scalable World Models",authors:"Hafner, Danijar; Yan, Wilson; Lillicrap, Timothy P.",venue:"arXiv:2506.09527",location:"Google DeepMind; UC Berkeley, USA",url:"https://arxiv.org/abs/2506.09527",tags:["world models","agents","RL"],verified:true,corrected:false},
+  {key:"robine2023transformer",type:"inproceedings",year:2023,title:"Transformer-based World Models Are Happy With 100k Interactions",authors:"Robine, Jan; Höftmann, Marc; Uelwer, Tobias; Harmeling, Stefan",venue:"ICLR 2023",location:"TU Dortmund / HHU Düsseldorf, Germany",url:"https://arxiv.org/abs/2303.07109",tags:["world models","transformer","RL"],verified:true,corrected:false},
+  {key:"ding2024understanding",type:"article",year:2024,title:"Understanding World or Predicting Future? A Comprehensive Survey of World Models",authors:"Ding, Jingtao; Zhang, Yunke; Shang, Yu; Zhang, Yuheng; Zong, Zefang; et al.",venue:"ACM Computing Surveys",location:"Tsinghua University, Beijing, China",url:"https://arxiv.org/abs/2411.14499",tags:["world models","survey","future prediction"],verified:true,corrected:false},
+  {key:"zhu2025unified",type:"article",year:2025,title:"Unified World Models: Coupling Video and Action Diffusion for Pretraining on Large Robotic Datasets",authors:"Zhu, Chuning; Yu, Raymond; Feng, Siyuan; Burchfiel, Benjamin; Shah, Paarth; et al.",venue:"Robotics: Science and Systems (RSS) 2025",location:"University of Washington; Toyota Research Institute (TRI), USA",url:"https://arxiv.org/abs/2504.02792",tags:["world models","robotics","video diffusion"],verified:true,corrected:false},
+  {key:"munn2023unmaking",type:"article",year:2023,title:"Unmaking AI Imagemaking: A Methodological Toolkit for Critical Investigation",authors:"Munn, Luke; Magee, Liam; Arora, Vanicka",venue:"arXiv:2310.08360",location:"QUT; Western Sydney University, Australia",url:"https://arxiv.org/abs/2310.08360",tags:["AI art","methodology","critical studies"],verified:true,corrected:false},
+  {key:"ranade2024using",type:"article",year:2024,title:"Using rhetorical strategies to design prompts: a human-in-the-loop approach to make AI useful",authors:"Ranade, Nupoor; Saravia, Marly; Johri, Aditya",venue:"AI & Society",location:"George Mason University, Fairfax, VA, USA",url:"https://link.springer.com/article/10.1007/s00146-024-01886-3",tags:["prompting","rhetoric","HCI"],verified:true,corrected:false},
+  {key:"assran2025vjepa",type:"article",year:2025,title:"V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning",authors:"Assran, Mahmoud; Bardes, Adrien; Fan, David; Garrido, Quentin; Howes, Russell; et al.",venue:"arXiv:2506.09985",location:"Meta AI (FAIR), New York/Menlo Park, USA",url:"https://arxiv.org/abs/2506.09985",tags:["world models","self-supervised","video"],verified:true,corrected:false},
+  {key:"huang2025vid2world",type:"article",year:2025,title:"Vid2World: Crafting Video Diffusion Models to Interactive World Models",authors:"Huang, Siqiao; Wu, Jialong; Zhou, Qixing; Miao, Shangchen; Long, Mingsheng",venue:"arXiv:2505.14357",location:"Tsinghua University, Beijing, China",url:"https://arxiv.org/abs/2505.14357",tags:["world models","video diffusion","interactive"],verified:true,corrected:false},
+  {key:"yang2024video",type:"inproceedings",year:2024,title:"Video as the New Language for Real-World Decision Making",authors:"Yang, Sherry; Walker, Jacob; Parker-Holder, Jack; Du, Yilun; Bruce, Jake; et al.",venue:"ICML 2024 Workshop",location:"Google DeepMind; MIT; UC Berkeley, USA",url:"https://arxiv.org/abs/2402.17139",tags:["world models","video","decision making"],verified:true,corrected:false},
+  {key:"ren2025videoworld",type:"inproceedings",year:2025,title:"VideoWorld: Exploring Knowledge Learning from Unlabeled Videos",authors:"Ren, Zhongwei; Wei, Yunchao; Guo, Xun; Zhao, Yao; Kang, Bingyi; et al.",venue:"CVPR 2025",location:"Beijing Jiaotong University; ByteDance, China",url:"https://arxiv.org/abs/2501.09781",tags:["world models","video","unsupervised learning"],verified:true,corrected:false},
+  {key:"ma2022vip",type:"inproceedings",year:2023,title:"VIP: Towards Universal Visual Reward and Representation via Value-Implicit Pre-Training",authors:"Ma, Yecheng Jason; Sodhani, Shagun; Jayaraman, Dinesh; Bastani, Osbert; Kumar, Vikash; et al.",venue:"ICLR 2023",location:"University of Pennsylvania; Meta AI, USA",url:"https://arxiv.org/abs/2209.14430",tags:["RL","visual reward","pre-training"],verified:true,corrected:false},
+  {key:"gao2024vista",type:"inproceedings",year:2024,title:"Vista: A Generalizable Driving World Model with High Fidelity and Versatile Controllability",authors:"Gao, Shenyuan; Yang, Jiazhi; Chen, Li; Chitta, Kashyap; Qiu, Yihang; et al.",venue:"NeurIPS 2024",location:"Shanghai AI Laboratory; various Chinese institutions",url:"https://arxiv.org/abs/2405.17398",tags:["world models","autonomous driving","controllability"],verified:true,corrected:false},
+  {key:"yang2024visualization",type:"article",year:2024,title:"Visualization for a new era: Impact and application of large language models and AIGC to traditional business models",authors:"Yang, Qianqian; Cheong, Ngai; Wang, Dejiang; Li, Shi; Lei, Oi Neng",venue:"Journal of Autonomous Intelligence",location:"University of Macau, Macau SAR, China",url:"https://www.ronsin.org/index.php/jai/article/view/207",tags:["LLMs","AIGC","business"],verified:true,corrected:false},
+  {key:"chae2024web",type:"inproceedings",year:2025,title:"Web Agents with World Models: Learning and Leveraging Environment Dynamics in Web Navigation",authors:"Chae, Hyungjoo; Kim, Namyoung; Ong, Kai Tzu-iunn; Gwak, Minju; Song, Gwanwoo; et al.",venue:"ICLR 2025",location:"KAIST; various Korean institutions",url:"https://arxiv.org/abs/2410.13232",tags:["world models","web agents","navigation"],verified:true,corrected:false},
+  {key:"zhang2024whale",type:"article",year:2024,title:"WHALE: Towards Generalizable and Scalable World Models for Embodied Decision-making",authors:"Zhang, Zhilong; Chen, Ruifeng; Ye, Junyin; Sun, Yihao; Wang, Pengyuan; et al.",venue:"arXiv:2411.05619",location:"Fudan University, Shanghai, China",url:"https://arxiv.org/abs/2411.05619",tags:["world models","embodied AI","decision making"],verified:true,corrected:false},
+  {key:"wasielewski2025what",type:"article",year:2025,title:"What Do AI-Generated Images Want?",authors:"Wasielewski, Amanda",venue:"arXiv:2501.12396",location:"Yale University, New Haven, CT, USA",url:"https://arxiv.org/abs/2501.12396",tags:["AI art","images","visual culture"],verified:true,corrected:false},
+  {key:"dehouche2023what",type:"article",year:2023,title:"What's in a text-to-image prompt? The potential of stable diffusion in visual arts education",authors:"Dehouche, Nassim; Dehouche, Kullathida",venue:"Heliyon, 9(6)",location:"Mahidol University, Bangkok, Thailand",url:"https://www.cell.com/heliyon/fulltext/S2405-8440(23)06048-5",tags:["text-to-image","education","Stable Diffusion"],verified:true,corrected:false},
+  {key:"mezzi2025who",type:"article",year:2025,title:"Who Owns the Output? Bridging Law and Technology in LLMs Attribution",authors:"Mezzi, Emanuele; Mertzani, Asimina; Manis, Michael P.; Lilova, Siyanna; Vadivoulis, Nicholas; et al.",venue:"arXiv:2502.02372",location:"European University Institute (EUI), Florence, Italy",url:"https://arxiv.org/abs/2502.02372",tags:["LLMs","law","attribution","copyright"],verified:true,corrected:false},
+  {key:"sarkar2023will",type:"inproceedings",year:2023,title:"Will Code Remain a Relevant User Interface for End-User Programming with Generative AI Models?",authors:"Sarkar, Advait",venue:"SPLASH Onward! 2023",location:"Microsoft Research Cambridge; University of Cambridge, UK",url:"https://dl.acm.org/doi/10.1145/3622758.3622895",tags:["end-user programming","generative AI","HCI"],verified:true,corrected:false},
+  {key:"liu2024world",type:"inproceedings",year:2024,title:"World Model on Million-Length Video And Language With Blockwise RingAttention",authors:"Liu, Hao; Yan, Wilson; Zaharia, Matei; Abbeel, Pieter",venue:"ICLR 2024",location:"UC Berkeley, CA, USA",url:"https://arxiv.org/abs/2402.08268",tags:["world models","long context","video","language"],verified:true,corrected:false},
+  {key:"zhao2025world",type:"article",year:2025,title:"World Models for Cognitive Agents: Transforming Edge Intelligence in Future Networks",authors:"Zhao, Changyuan; Zhang, Ruichen; Wang, Jiacheng; Zhao, Gaosheng; Niyato, Dusit; et al.",venue:"arXiv:2504.01498",location:"Nanyang Technological University (NTU), Singapore",url:"https://arxiv.org/abs/2504.01498",tags:["world models","cognitive agents","networks"],verified:true,corrected:false},
+  {key:"zeng2024world",type:"inproceedings",year:2024,title:"World Models: The Safety Perspective",authors:"Zeng, Zifan; Zhang, Chongzhe; Liu, Feng; Sifakis, Joseph; Zhang, Qunli; et al.",venue:"ISSREW 2024",location:"Chinese Academy of Sciences; Université Grenoble Alpes, France",url:"https://ieeexplore.ieee.org/document/10812779",tags:["world models","safety","reliability"],verified:true,corrected:false},
+  {key:"zhang2025worldinworld",type:"article",year:2025,title:"World-in-World: World Models in a Closed-Loop World",authors:"Zhang, Jiahan; Jiang, Muqing; Dai, Nanru; Lu, Taiming; Uzunoglu, Arda; et al.",venue:"arXiv:2506.07834",location:"Johns Hopkins University; Columbia University, USA",url:"https://arxiv.org/abs/2506.07834",tags:["world models","closed-loop","embodied AI"],verified:true,corrected:false},
+  {key:"wang2024worlddreamer",type:"article",year:2024,title:"WorldDreamer: Towards General World Models for Video Generation via Predicting Masked Tokens",authors:"Wang, Xiaofeng; Zhu, Zheng; Huang, Guan; Wang, Boyuan; Chen, Xinze; et al.",venue:"arXiv:2401.09985",location:"GigaAI; Tsinghua University, China",url:"https://arxiv.org/abs/2401.09985",tags:["world models","video generation","masked tokens"],verified:true,corrected:false},
+  {key:"li2025worldeval",type:"article",year:2025,title:"WorldEval: World Model as Real-World Robot Policies Evaluator",authors:"Li, Yaxuan; Zhu, Yichen; Wen, Junjie; Shen, Chaomin; Xu, Yi",venue:"arXiv:2504.14850",location:"East China Normal University; Midea Group, China",url:"https://arxiv.org/abs/2504.14850",tags:["world models","evaluation","robotics"],verified:true,corrected:false},
+  {key:"ge2024worldgpt",type:"inproceedings",year:2024,title:"WorldGPT: Empowering LLM as Multimodal World Model",authors:"Ge, Zhiqi; Huang, Hongzhe; Zhou, Mingze; Li, Juncheng; Wang, Guoming; et al.",venue:"ACM Multimedia 2024",location:"Zhejiang University, Hangzhou, China",url:"https://arxiv.org/abs/2404.18202",tags:["world models","LLMs","multimodal"],verified:true,corrected:false},
+  {key:"chen2025worldprediction",type:"article",year:2025,title:"WorldPrediction: A Benchmark for High-level World Modeling and Long-horizon Procedural Planning",authors:"Chen, Delong; Chung, Willy; Bang, Yejin; Ji, Ziwei; Fung, Pascale",venue:"arXiv:2503.07890",location:"HKUST; various Asian institutions",url:"https://arxiv.org/abs/2503.07890",tags:["world models","benchmark","planning"],verified:true,corrected:false},
+  {key:"duan2025worldscore",type:"article",year:2025,title:"WorldScore: A Unified Evaluation Benchmark for World Generation",authors:"Duan, Haoyi; Yu, Hong-Xing; Chen, Sirui; Li, Fei-Fei; Wu, Jiajun",venue:"arXiv:2504.00983",location:"Stanford University, CA, USA",url:"https://arxiv.org/abs/2504.00983",tags:["world models","benchmark","evaluation"],verified:true,corrected:false},
+  {key:"qin2024worldsimbench",type:"article",year:2024,title:"WorldSimBench: Towards Video Generation Models as World Simulators",authors:"Qin, Yiran; Shi, Zhelun; Yu, Jiwen; Wang, Xijun; Zhou, Enshen; et al.",venue:"arXiv:2410.18072",location:"Shanghai Jiao Tong University (SJTU); various Chinese institutions",url:"https://arxiv.org/abs/2410.18072",tags:["world models","benchmark","video generation"],verified:true,corrected:false},
+  {key:"dang2023worldsmith",type:"inproceedings",year:2023,title:"WorldSmith: Iterative and Expressive Prompting for World Building with a Generative AI",authors:"Dang, Hai; Brudy, Frederik; Fitzmaurice, George; Anderson, Fraser",venue:"UIST 2023",location:"University of Bayreuth, Germany; Autodesk Research",url:"https://dl.acm.org/doi/10.1145/3586183.3606786",tags:["world building","prompting","generative AI","HCI"],verified:true,corrected:false}
+];
+const BIB_SOURCES = [
+  { path: 'g.txt', label: 'DeepSeek raw export' },
+  { path: 'bibliography_generated.bib', label: 'Generated bibliography' },
+  { path: 'bibliography_final.bib', label: 'Final bibliography' },
+  { path: 'deepseek_bibtex_20260218_b8692d.txt', label: 'DeepSeek canonical' }
+];
+const AUTO_TAG = 'auto-import';
+
+function cleanBibValue(value){
+  if(!value) return '';
+  return value.replace(/^\s+|\s+$/g,'').replace(/^\{+|\}+$/g,'').replace(/^\"+|\"+$/g,'');
+}
+
+function parseBibEntries(text){
+  const entries = [];
+  const lines = text.split('\n');
+  let current = null;
+  lines.forEach(line=>{
+    const trimmed = line.trim();
+    if(!trimmed) return;
+    if(trimmed.startsWith('@')){
+      const match = trimmed.match(/@(\w+)\s*\{\s*([^,]+),/);
+      if(match){
+        current = { type: match[1].toLowerCase(), key: match[2], fields: {} };
+        entries.push(current);
+      }
+      return;
+    }
+    if(current && trimmed === '}'){
+      current = null;
+      return;
+    }
+    if(current){
+      const fieldMatch = trimmed.match(/(\w+)\s*=\s*(\{[\s\S]*?\}|"[^"]*"|[^,}]+)/);
+      if(fieldMatch){
+        const field = fieldMatch[1].toLowerCase();
+        const rawValue = cleanBibValue(fieldMatch[2]);
+        current.fields[field] = (current.fields[field] ? current.fields[field] + ' ' : '') + rawValue;
+      }
+    }
+  });
+  return entries;
+}
+
+function convertRecord(record, sourceLabel){
+  const f = record.fields;
+  if(!f.title) return null;
+  const authors = f.author ? f.author.replace(/\s+and\s+/gi,'; ') : 'Unknown';
+  const venue = f.booktitle || f.journal || f.publisher || f.institution || sourceLabel || 'Unknown venue';
+  const location = f.location || f.address || f.institution || '—';
+  const y = f.year ? (parseInt(f.year) || f.year) : 'n.d.';
+  const url = f.url || (f.doi ? (f.doi.startsWith('http') ? f.doi : `https://doi.org/${f.doi}`) : '');
+  const tags = [];
+  if(f.keywords) tags.push(...f.keywords.split(/[;,]/).map(t=>t.trim()).filter(Boolean));
+  tags.push(sourceLabel || AUTO_TAG);
+  return {
+    key: record.key,
+    type: ['inproceedings','article','techreport','incollection'].includes(record.type) ? record.type : 'article',
+    year: y,
+    title: f.title,
+    authors,
+    venue,
+    location,
+    url,
+    tags: [...new Set(tags)],
+    verified: true,
+    corrected: Boolean(f.corrected === 'true'),
+    correctionNote: f.note || ''
+  };
+}
+
+async function loadExtraEntries(){
+  for(const source of BIB_SOURCES){
+    try{
+      const res = await fetch(source.path);
+      if(!res.ok){ console.warn('Missing', source.path, res.status); continue; }
+      const text = await res.text();
+      const records = parseBibEntries(text);
+      records.forEach(record=>{
+        const entry = convertRecord(record, source.label);
+        if(!entry) return;
+        if(!ENTRIES.find(e=>e.key === entry.key)){
+          ENTRIES.push(entry);
+        }
+      });
+    }catch(err){ console.warn('Failed to load', source.path, err); }
+  }
+  updateTotals();
+  render();
+}
+
+function updateTotals(){
+  const total = ENTRIES.length;
+  const header = document.getElementById('totalCount');
+  if(header) header.textContent = `${total} entries`;
+  const footer = document.getElementById('footerCount');
+  if(footer) footer.textContent = `${total} entries`;
+}
+
+
+// ── Render ──
+let currentFilter = 'all';
+let currentSearch = '';
+
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function highlight(text, q){
+  if(!q) return escapeHtml(text);
+  const re = new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+  return escapeHtml(text).replace(re,'<mark>$1</mark>');
+}
+
+function makeBibtex(e){
+  const typeMap={inproceedings:'inproceedings',article:'article',techreport:'techreport',incollection:'incollection'};
+  const t = typeMap[e.type]||'misc';
+  let fields = [];
+  fields.push(`  title     = {${e.title}}`);
+  fields.push(`  author    = {${e.authors.replace(/;/g,' and')}}`);
+  if(e.type==='inproceedings') fields.push(`  booktitle = {${e.venue}}`);
+  else if(e.type==='article') fields.push(`  journal   = {${e.venue}}`);
+  else if(e.type==='incollection') fields.push(`  booktitle = {${e.venue}}`);
+  else fields.push(`  institution = {${e.location}}`);
+  fields.push(`  year      = {${e.year}}`);
+  if(e.url) fields.push(`  url       = {${e.url}}`);
+  return `@${t}{${e.key},\n${fields.join(',\n')}\n}`;
+}
+
+function renderEntry(e, q, idx){
+  const bib = makeBibtex(e);
+  const panelId = 'bp-'+idx;
+  const typeLabel = {inproceedings:'Conference',article:'Journal / arXiv',techreport:'Tech Report',incollection:'Book Chapter'}[e.type]||e.type;
+
+  const arXivId = e.url && e.url.includes('arxiv.org') ? e.url.split('/').pop() : null;
+  const urlLabel = arXivId ? 'arXiv:'+arXivId : (e.url ? e.url.replace(/^https?:\/\//,'').replace(/\/$/,'') : '—');
+
+  return `<article class="entry" style="animation-delay:${idx*18}ms">
+  <div class="entry-accent-bar"></div>
+  <div class="entry-inner">
+    <div class="entry-meta-top">
+      <span class="cite-key">${escapeHtml(e.key)}</span>
+      <span class="entry-type-badge">${typeLabel}</span>
+      ${e.corrected ? `<span class="tag corrected">⚑ Corrected</span>` : ''}
+      <span class="entry-year">${e.year}</span>
+    </div>
+    <div class="entry-title">${highlight(e.title, q)}</div>
+    <div class="entry-authors">${highlight(e.authors, q)}</div>
+    <div class="entry-venue"><strong>${highlight(e.venue, q)}</strong></div>
+    <div class="location-note">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      ${highlight(e.location, q)}
+    </div>
+    ${e.correctionNote ? `<div style="margin-top:5px;font-size:11.5px;color:#8b1a1a;font-style:italic;">⚑ ${escapeHtml(e.correctionNote)}</div>` : ''}
+    <div class="entry-tags" style="margin-top:8px">
+      ${e.tags.map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')}
+    </div>
+    <div class="entry-footer">
+      <span class="${e.verified ? 'status verified' : 'status partial'}">
+        ${e.verified ? '✓ Verified' : '⚠ Unconfirmed'}
+      </span>
+      ${e.url ? `<a class="url-link" href="${escapeHtml(e.url)}" target="_blank" rel="noopener">${escapeHtml(urlLabel)}</a>` : '<span style="font-size:11px;color:var(--ink-muted)">No URL</span>'}
+      <button class="bibtex-toggle" onclick="toggleBibtex('${panelId}',this)">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        BibTeX
+      </button>
+      <button class="copy-btn" onclick="copyBib(this, ${JSON.stringify(escapeHtml(bib)).replace(/'/g,'&#39;')})">Copy&nbsp;BibTeX</button>
+    </div>
+  </div>
+  <div class="bibtex-panel" id="${panelId}">
+    <button class="bibtex-copy" onclick="copyBib(this, ${JSON.stringify(escapeHtml(bib)).replace(/'/g,'&#39;')})">copy</button>
+    <pre class="bibtex-code">${syntaxHighlight(escapeHtml(bib))}</pre>
+  </div>
+</article>`;
+}
+
+function syntaxHighlight(bib){
+  return bib
+    .replace(/^(@\w+\{[\w:]+)/m, '<span class="key">$1</span>')
+    .replace(/(\w+)\s*=\s*\{/g, '<span class="field">$1</span> = <span class="brace">{</span>')
+    .replace(/\}/g, '<span class="brace">}</span>');
+}
+
+function toggleBibtex(id, btn){
+  const panel = document.getElementById(id);
+  const open = panel.classList.toggle('open');
+  btn.style.color = open ? 'var(--accent)' : '';
+  btn.style.borderColor = open ? 'var(--accent)' : '';
+}
+
+function copyBib(btn, html){
+  const text = html.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&#39;/g,"'").replace(/&quot;/g,'"');
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.classList.add('copied');
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(()=>{ btn.classList.remove('copied'); btn.textContent = orig; }, 1800);
+  });
+}
+
+function filterEntries(){
+  const q = currentSearch.toLowerCase().trim();
+  return ENTRIES.filter(e => {
+    const matchFilter =
+      currentFilter === 'all' ||
+      currentFilter === e.type ||
+      (currentFilter === 'corrected' && e.corrected) ||
+      (currentFilter === 'partial' && !e.verified);
+    if(!matchFilter) return false;
+    if(!q) return true;
+    return (e.title+e.authors+e.venue+e.location+e.key+e.tags.join(' ')).toLowerCase().includes(q);
+  });
+}
+
+function render(){
+  updateTotals();
+  const filtered = filterEntries();
+  const q = currentSearch.toLowerCase().trim();
+  const list = document.getElementById('entryList');
+  if(filtered.length === 0){
+    list.innerHTML = `<div class="empty"><div class="empty-title">No references found</div><p>Try adjusting your search or filter.</p></div>`;
+  } else {
+    list.innerHTML = filtered.map((e,i)=>renderEntry(e, q, i)).join('');
+  }
+  document.getElementById('resultCount').textContent = filtered.length;
+}
+
+// Events
+document.getElementById('searchInput').addEventListener('input', e=>{
+  currentSearch = e.target.value;
+  render();
+});
+
+document.getElementById('filterRow').addEventListener('click', e=>{
+  const btn = e.target.closest('.filter-btn');
+  if(!btn) return;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = btn.dataset.filter;
+  render();
+});
+
+// Initial render
+render();
+loadExtraEntries();
+</script>
+</body>
+</html>

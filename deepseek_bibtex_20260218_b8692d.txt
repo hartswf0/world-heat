@@ -1,0 +1,799 @@
+@inproceedings{ghosh2023person,
+  title        = {{'Person' == Light-skinned, Western Man, and Sexualization of Women of Color: Stereotypes in Stable Diffusion}},
+  author       = {Ghosh, Sourojit and Caliskan, Aylin},
+  booktitle    = {Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  year         = {2023},
+  url          = {https://aclanthology.org/2023.emnlp-main.415/}
+}
+
+@article{orlowski2025too,
+  title        = {{'Too much alignment; not enough culture': Re-balancing cultural alignment practices in LLMs}},
+  author       = {Orlowski, Eric J. W. and Norhashim, Hakim and Wey, Tristan Koh Ly},
+  journal      = {arXiv preprint},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2502.01079}
+}
+
+@article{meyer2025platform,
+  title        = {{“Platform Realism”. AI Image Synthesis and the Rise of Generic Visual Content}},
+  author       = {Meyer, Roland},
+  journal      = {Transbordeur},
+  year         = {2025},
+  url          = {https://journals.openedition.org/transbordeur/3042}
+}
+
+@inproceedings{liu20223dall,
+  title        = {{3DALL-E: Integrating Text-to-Image AI in 3D Design Workflows}},
+  author       = {Liu, Vivian and Vermeulen, Jo and Fitzmaurice, G. and Matejka, Justin},
+  booktitle    = {Conference on Designing Interactive Systems (DIS)},
+  year         = {2022},
+  url          = {https://dl.acm.org/doi/10.1145/3532106.3533519}
+}
+
+@article{li2025comprehensive,
+  title        = {{A Comprehensive Survey on World Models for Embodied AI}},
+  author       = {Li, Xinqing and He, Xin and Zhang, Le and Liu, Yun},
+  journal      = {arXiv preprint},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2502.06804}
+}
+
+@inproceedings{foka2024framework,
+  title        = {{A Framework for Critical Evaluation of Text-to-Image Models: Integrating Art Historical Analysis, Artistic Exploration, and Critical Prompt Engineering}},
+  author       = {Foka, Amalia},
+  booktitle    = {ECCV Workshops},
+  year         = {2024},
+  url          = {https://link.springer.com/chapter/10.1007/978-3-031-78332-0_11}
+}
+
+@article{reed2022generalist,
+  title        = {{A Generalist Agent}},
+  author       = {Reed, Scott and Żołna, Konrad and Parisotto, Emilio and Colmenarejo, Sergio Gómez and Novikov, Alexander and others},
+  journal      = {arXiv preprint},
+  year         = {2022},
+  url          = {https://arxiv.org/abs/2205.06175}
+}
+
+@article{joublin2023glimpse,
+  title        = {{A Glimpse in ChatGPT Capabilities and its impact for AI research}},
+  author       = {Joublin, Frank and Ceravola, Antonello and Deigmoeller, Joerg and Gienger, Michael and Franzius, Mathias and others},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2305.06087}
+}
+
+@article{jin2022knowledge,
+  title        = {{A Knowledge Graph Embedding Toolkit and Benchmark for Representing Multi-source and Heterogeneous Knowledge}},
+  author       = {Jin, Zhuoran and Men, Tianyi and Yuan, Hongbang and He, Zhitao and Sui, Dianbo and others},
+  journal      = {arXiv preprint},
+  year         = {2022},
+  url          = {https://arxiv.org/abs/2211.13445}
+}
+
+@inproceedings{haugsbaken2024new,
+  title        = {{A New AI Literacy For The Algorithmic Age: Prompt Engineering Or Eductional Promptization?}},
+  author       = {Haugsbaken, Halvdan and Hagelia, Marianne},
+  booktitle    = {4th International Conference on Applied Artificial Intelligence (ICAPAI)},
+  year         = {2024},
+  url          = {https://ieeexplore.ieee.org/document/10532612}
+}
+
+@misc{lecun2022path,
+  title        = {{A Path Towards Autonomous Machine Intelligence Version 0.9.2, 2022-06-27}},
+  author       = {LeCun, Yann},
+  year         = {2022},
+  note         = {Courant Institute},
+  url          = {https://openreview.net/forum?id=BZ5a1r-kVsf}
+}
+
+@article{garon2023practical,
+  title        = {{A Practical Introduction to Generative AI, Synthetic Media, and the Messages Found in the Latest Medium}},
+  author       = {Garon, Jon M.},
+  journal      = {Social Science Research Network},
+  year         = {2023},
+  url          = {https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4458435}
+}
+
+@inproceedings{xie2023prompt,
+  title        = {{A Prompt Log Analysis of Text-to-Image Generation Systems}},
+  author       = {Xie, Yutong and Pan, Zhaoying and Ma, Jing and Luo, Jie and Mei, Qiaozhu},
+  booktitle    = {The Web Conference},
+  year         = {2023},
+  url          = {https://dl.acm.org/doi/10.1145/3543507.3583208}
+}
+
+@article{white2023prompt,
+  title        = {{A Prompt Pattern Catalog to Enhance Prompt Engineering with ChatGPT}},
+  author       = {White, Jules and Fu, Quchen and Hays, Sam and Sandborn, Michael and Olea, Carlos and others},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2302.11382}
+}
+
+@article{offert2022sign,
+  title        = {{A Sign That Spells: DALL-E 2, Invisual Images and The Racial Politics of Feature Space}},
+  author       = {Offert, Fabian and Phan, Thao},
+  journal      = {arXiv preprint},
+  year         = {2022},
+  url          = {https://arxiv.org/abs/2211.06323}
+}
+
+@article{feng2025survey,
+  title        = {{A Survey of World Models for Autonomous Driving}},
+  author       = {Feng, Tuo and Wang, Wenguan and Yang, Yi},
+  journal      = {arXiv preprint},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2502.12805}
+}
+
+@article{long2025survey,
+  title        = {{A Survey: Learning Embodied Intelligence from Physical Simulators and World Models}},
+  author       = {Long, Xiaoxiao and Zhao, Qingrui and Zhang, Kaiwen and Zhang, Zihao and Wang, Dingrui and others},
+  journal      = {arXiv preprint},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2502.12815}
+}
+
+@article{oppenlaender2023taxonomy,
+  title        = {{A Taxonomy of Prompt Modifiers for Text-To-Image Generation}},
+  author       = {Oppenlaender, Jonas},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2304.13988}
+}
+
+@article{kulkarni2023word,
+  title        = {{A Word is Worth a Thousand Pictures: Prompts as AI Design Material}},
+  author       = {Kulkarni, Chinmay and Druga, Stefania and Chang, Minsuk and Fiannaca, Alexander J. and Cai, Carrie J. and others},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2306.10143}
+}
+
+@article{amoore2024world,
+  title        = {{A world model: On the political logics of generative AI}},
+  author       = {Amoore, Louise and Campolo, Alexander and Jacobsen, Benjamin and Rella, Ludovico},
+  journal      = {Political Geography},
+  year         = {2024},
+  url          = {https://www.sciencedirect.com/science/article/pii/S0962629824001008}
+}
+
+@inproceedings{kumari2023ablating,
+  title        = {{Ablating Concepts in Text-to-Image Diffusion Models}},
+  author       = {Kumari, Nupur and Zhang, Bingliang and Wang, Sheng-Yu and Shechtman, Eli and Zhang, Richard and others},
+  booktitle    = {IEEE International Conference on Computer Vision (ICCV)},
+  year         = {2023},
+  url          = {https://openaccess.thecvf.com/content/ICCV2023/html/Kumari_Ablating_Concepts_in_Text-to-Image_Diffusion_Models_ICCV_2023_paper.html}
+}
+
+@article{dimaggio2015adapting,
+  title        = {{Adapting computational text analysis to social science (and vice versa)}},
+  author       = {Dimaggio, Paul},
+  journal      = {Big Data \& Society},
+  year         = {2015},
+  url          = {https://journals.sagepub.com/doi/10.1177/2053951715602908}
+}
+
+@article{prabhakara2023adversarial,
+  title        = {{Adversarial Robustness of Prompt-based Few-Shot Learning for Natural Language Understanding}},
+  author       = {Prabhakara, Venkata and Nookala, Sarath and Verma, Gaurav and Mukherjee, Subhabrata and Kumar, Srijan},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2306.00712}
+}
+
+@article{aether2025geometric,
+  title        = {{Aether: Geometric-Aware Unified World Modeling}},
+  author       = {Aether Team and Zhu, Haoyi and Wang, Yifan and Zhou, Jianjun and Chang, Wenzheng and others},
+  journal      = {arXiv preprint},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2502.12917}
+}
+
+@article{burzagli2020affective,
+  title        = {{Affective Computing and Loneliness: How This Approach Could Improve a Support System}},
+  author       = {Burzagli, Laura and Naldini, Simone},
+  journal      = {arXiv preprint},
+  year         = {2020},
+  url          = {https://arxiv.org/abs/2008.11910}
+}
+
+@article{chen2023agentverse,
+  title        = {{AgentVerse: Facilitating Multi-Agent Collaboration and Exploring Emergent Behaviors in Agents}},
+  author       = {Chen, Weize and Su, Yusheng and Zuo, Jingwei and Yang, Cheng and Yuan, Chenfei and others},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2308.10848}
+}
+
+@article{lee2023ai,
+  title        = {{AI and Law: The Next Generation}},
+  author       = {Lee, Katherine and Cooper, A. F. and Grimmelmann, James and Ippolito, Daphne},
+  journal      = {Social Science Research Network},
+  year         = {2023},
+  url          = {https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4512207}
+}
+
+@article{ploennigs2022ai,
+  title        = {{AI art in architecture}},
+  author       = {Ploennigs, J. and Berger, Markus},
+  journal      = {AI in Civil Engineering},
+  year         = {2022},
+  url          = {https://link.springer.com/article/10.1007/s43503-023-00018-y}
+}
+
+@article{floridi2023ai,
+  title        = {{AI as Agency Without Intelligence: on ChatGPT, Large Language Models, and Other Generative Models}},
+  author       = {Floridi, Luciano},
+  journal      = {Philosophy \& Technology},
+  year         = {2023},
+  url          = {https://link.springer.com/article/10.1007/s13347-023-00621-y}
+}
+
+@article{ugwudike2022ai,
+  title        = {{AI audits for assessing design logics and building ethical systems: the case of predictive policing algorithms}},
+  author       = {Ugwudike, Pamela},
+  journal      = {AI and Ethics},
+  year         = {2022},
+  url          = {https://link.springer.com/article/10.1007/s43681-022-00162-8}
+}
+
+@inproceedings{hernandez2019ai,
+  title        = {{AI Extenders: The Ethical and Societal Implications of Humans Cognitively Extended by AI}},
+  author       = {Hernández-Orallo, José and Vold, Karina},
+  booktitle    = {AAAI/ACM Conference on AI, Ethics, and Society},
+  year         = {2019},
+  url          = {https://dl.acm.org/doi/10.1145/3306618.3314238}
+}
+
+@article{amer2023ai,
+  title        = {{AI Imagery and the Overton Window}},
+  author       = {Amer, Sarah K.},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2305.10607}
+}
+
+@article{critch2023ai,
+  title        = {{AI Research Considerations for Human Existential Safety (ARCHES)}},
+  author       = {Critch, Andrew and Krueger, David},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2304.09848}
+}
+
+@article{liao2023ai,
+  title        = {{AI Transparency in the Age of LLMs: A Human-Centered Research Roadmap}},
+  author       = {Liao, Q Vera and Wortman, Jennifer},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2306.01941}
+}
+
+@article{chesterman2023ai,
+  title        = {{AI-Generated Content is Taking over the World. But Who Owns it?}},
+  author       = {Chesterman, Simon},
+  journal      = {Social Science Research Network},
+  year         = {2023},
+  url          = {https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4480151}
+}
+
+@inproceedings{riche2025ai,
+  title        = {{AI-Instruments: Embodying Prompts as Instruments to Abstract \& Reflect Graphical Interface Commands as General-Purpose Tools}},
+  author       = {Riche, Nathalie and Offenwanger, Anna and Gmeiner, Frederic and Brown, David and Romat, Hugo and others},
+  booktitle    = {International Conference on Human Factors in Computing Systems (CHI)},
+  year         = {2025},
+  url          = {https://dl.acm.org/doi/10.1145/3706598.3713788}
+}
+
+@article{seaver2017algorithms,
+  title        = {{Algorithms as culture: Some tactics for the ethnography of algorithmic systems}},
+  author       = {Seaver, Nick},
+  journal      = {Big Data \& Society},
+  year         = {2017},
+  url          = {https://journals.sagepub.com/doi/10.1177/2053951717738104}
+}
+
+@article{hendrycks2023aligning,
+  title        = {{Aligning AI With Shared Human Values}},
+  author       = {Hendrycks, Dan and Burns, Collin and Basart, Steven and Critch, Andrew and Li, Jerry and others},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2008.02275}
+}
+
+@inproceedings{gal2022image,
+  title        = {{An Image is Worth One Word: Personalizing Text-to-Image Generation using Textual Inversion}},
+  author       = {Gal, Rinon and Alaluf, Yuval and Atzmon, Y. and Patashnik, Or and Bermano, Amit H. and others},
+  booktitle    = {International Conference on Learning Representations (ICLR)},
+  year         = {2022},
+  url          = {https://openreview.net/forum?id=NAQvF08TcyG}
+}
+
+@article{bawa2024art,
+  title        = {{Art and Language After AI}},
+  author       = {Bawa-Cavia, Anil},
+  journal      = {Technophany, A Journal for Philosophy and Technology},
+  year         = {2024},
+  url          = {https://philarchive.org/rec/BAWAAL-3}
+}
+
+@article{epstein2023art,
+  title        = {{Art and the science of generative AI}},
+  author       = {Epstein, Ziv and Hertzmann, Aaron and Herman, L. and Mahari, Robert and Frank, M. and others},
+  journal      = {Science},
+  year         = {2023},
+  url          = {https://www.science.org/doi/10.1126/science.adh4451}
+}
+
+@article{paranjape2023art,
+  title        = {{ART: Automatic multi-step reasoning and tool-use for large language models}},
+  author       = {Paranjape, Bhargavi and Lundberg, Scott and Singh, Sameer and Hajishirzi, Hannaneh and Zettlemoyer, Luke and others},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2303.09014}
+}
+
+@inproceedings{hedges2023artificial,
+  title        = {{Artificial Intelligence (AI) Art Generators in the Architectural Design Curricula}},
+  author       = {Hedges, Keith},
+  booktitle    = {ASEE Annual Conference \& Exposition},
+  year         = {2023},
+  url          = {https://peer.asee.org/artificial-intelligence-ai-art-generators-in-the-architectural-design-curricula}
+}
+
+@article{yudkowsky2008artificial,
+  title        = {{Artificial Intelligence as a Positive and Negative Factor in Global Risk}},
+  author       = {Yudkowsky, Eliezer},
+  journal      = {Global Catastrophic Risks},
+  year         = {2008},
+  url          = {https://intelligence.org/files/AIPosNegFactor.pdf}
+}
+
+@article{korzynski2023artificial,
+  title        = {{Artificial intelligence prompt engineering as a new digital competence: Analysis of generative AI technologies such as ChatGPT}},
+  author       = {Korzyński, P. and Mazurek, G. and Krzypkowska, Pamela and Kurasiński, Artur},
+  journal      = {Entrepreneurial Business and Economics Review},
+  year         = {2023},
+  url          = {https://eber.uek.krakow.pl/index.php/eber/article/view/2103}
+}
+
+@article{torrance2023artificial,
+  title        = {{Artificial Intelligence, Copyright, and Fair Training}},
+  author       = {Torrance, Andrew W and Paul, E and Wilson, Bill and Tomlinson, Bill and Brittain, Blake},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2308.09972}
+}
+
+@article{gabriel2020artificial,
+  title        = {{Artificial Intelligence, Values, and Alignment}},
+  author       = {Gabriel, Iason and Leike, Jan and Orseau, Laurent and Krakovna, Victoria and Kumar, Ramana and others},
+  journal      = {Minds and Machines},
+  year         = {2020},
+  url          = {https://link.springer.com/article/10.1007/s11023-020-09539-2}
+}
+
+@article{mokander2023auditing,
+  title        = {{Auditing large language models: a three-layered approach}},
+  author       = {Mökander, Jakob and Schuett, Jonas and Kirk, Hannah Rose and Floridi, Luciano and Anderljung, Markus and others},
+  journal      = {AI and Ethics},
+  year         = {2023},
+  url          = {https://link.springer.com/article/10.1007/s43681-023-00289-2}
+}
+
+@article{atreides2023automated,
+  title        = {{Automated Bias and Indoctrination at Scale… Is All You Need}},
+  author       = {Atreides, Kyrtin},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2305.01662}
+}
+
+@article{rigter2024avid,
+  title        = {{AVID: Adapting Video Diffusion Models to World Models}},
+  author       = {Rigter, Marc and Gupta, Tarun and Hilmkil, Agrin and Ma, Chao},
+  journal      = {arXiv preprint},
+  year         = {2024},
+  url          = {https://arxiv.org/abs/2410.12822}
+}
+
+@article{baldassarre2025back,
+  title        = {{Back to the Features: DINO as a Foundation for Video World Models}},
+  author       = {Baldassarre, Federico and Szafraniec, Marc and Terver, Basile and Khalidov, Vasil and Massa, Francisco and others},
+  journal      = {arXiv preprint},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2501.16150}
+}
+
+@article{pavlichenko2022best,
+  title        = {{Best Prompts for Text-to-Image Models and How to Find Them}},
+  author       = {Pavlichenko, Nikita and Ustalov, Dmitry},
+  journal      = {SIGIR},
+  year         = {2022},
+  url          = {https://dl.acm.org/doi/10.1145/3477495.3531787}
+}
+
+@article{laba2024beyond,
+  title        = {{Beyond magic: Prompting for style as affordance actualization in visual generative media}},
+  author       = {Laba, Nataliia},
+  journal      = {New Media \& Society},
+  year         = {2024},
+  url          = {https://journals.sagepub.com/doi/full/10.1177/14614448241298209}
+}
+
+@inproceedings{sakamoto2025beyond,
+  title        = {{Beyond Potemkin Understanding: Towards Coherent World Models in Video AI}},
+  author       = {Sakamoto, Kotaro},
+  booktitle    = {Proceedings of the International Workshop on Intelligent Immersification in the Metaverse},
+  year         = {2025},
+  url          = {https://dl.acm.org/doi/10.1145/3711812.3715713}
+}
+
+@article{hamilton2023blind,
+  title        = {{Blind Judgement: Agent-Based Supreme Court Modelling With GPT}},
+  author       = {Hamilton, Sil},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2305.04738}
+}
+
+@article{li2023camel,
+  title        = {{CAMEL: Communicative Agents for "Mind" Exploration of Large Scale Language Model Society}},
+  author       = {Li, Guohao and Hasan, Abed Al and Hammoud, Kader and Itani, Hani and others},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2303.17760}
+}
+
+@article{mikalonyte2022can,
+  title        = {{Can Artificial Intelligence Make Art?: Folk Intuitions as to whether AI-driven Robots Can Be Viewed as Artists and Produce Art}},
+  author       = {Mikalonytė, E. S. and Kneer, M.},
+  journal      = {arXiv preprint},
+  year         = {2022},
+  url          = {https://arxiv.org/abs/2209.10997}
+}
+
+@article{ziems2023can,
+  title        = {{Can Large Language Models Transform Computational Social Science?}},
+  author       = {Ziems, Caleb and Held, William and Shaikh, Omar and Chen, Jiaao and Zhang, Zhehao and others},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2305.03514}
+}
+
+@article{shin2024can,
+  title        = {{Can Prompt Modifiers Control Bias? A Comparative Analysis of Text-to-Image Generative Models}},
+  author       = {Shin, P. W. and Ahn, Jihyun Janice and Yin, Wenpeng and Sampson, Jack and Vijaykrishnan, N.},
+  journal      = {arXiv preprint},
+  year         = {2024},
+  url          = {https://arxiv.org/abs/2403.10601}
+}
+
+@article{wissner2013causal,
+  title        = {{Causal Entropic Forces}},
+  author       = {Wissner-Gross, A. D. and Freer, C. E.},
+  journal      = {Physical Review Letters},
+  year         = {2013},
+  url          = {https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.110.168702}
+}
+
+@article{wei2022chain,
+  title        = {{Chain-of-Thought Prompting Elicits Reasoning in Large Language Models}},
+  author       = {Wei, Jason and Wang, Xuezhi and Schuurmans, Dale and Bosma, Maarten and Ichter, Brian and others},
+  journal      = {arXiv preprint},
+  year         = {2022},
+  url          = {https://arxiv.org/abs/2201.11903}
+}
+
+@article{salge2014changing,
+  title        = {{Changing the Environment Based on Empowerment as Intrinsic Motivation}},
+  author       = {Salge, Christoph and Glackin, Cornelius and Polani, Daniel},
+  journal      = {Entropy},
+  year         = {2014},
+  url          = {https://www.mdpi.com/1099-4300/16/7/3669}
+}
+
+@article{ray2023charting,
+  title        = {{Charting the Terrain of Artificial Intelligence: a Multidimensional Exploration of Ethics, Agency, and Future Directions}},
+  author       = {Ray, Partha Pratim and Das, Pradip Kumar},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2305.10660}
+}
+
+@article{gozalo2023chatgpt,
+  title        = {{ChatGPT is not all you need. A State of the Art Review of large Generative AI models}},
+  author       = {Gozalo-Brizuela, Roberto and Garrido-Merchán, E.C.},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2301.04655}
+}
+
+@article{zhang2024clay,
+  title        = {{CLAY: A Controllable Large-scale Generative Model for Creating High-quality 3D Assets}},
+  author       = {Zhang, Longwen and Wang, Ziyu and Zhang, Qixuan and Qiu, Qiwei and Pang, Anqi and others},
+  journal      = {ACM Transactions on Graphics},
+  year         = {2024},
+  url          = {https://dl.acm.org/doi/10.1145/3658194}
+}
+
+@article{dagan2021evolution,
+  title        = {{Co-evolution of language and agents in referential games}},
+  author       = {Dagan, Gautier and Bruni, Elia},
+  journal      = {arXiv preprint},
+  year         = {2021},
+  url          = {https://arxiv.org/abs/2101.08761}
+}
+
+@inproceedings{lee2022coauthor,
+  title        = {{CoAuthor: Designing a Human-AI Collaborative Writing Dataset for Exploring Language Model Capabilities}},
+  author       = {Lee, Mina and Liang, Percy and Yang, Qian},
+  booktitle    = {CHI},
+  year         = {2022},
+  url          = {https://dl.acm.org/doi/10.1145/3491102.3502030}
+}
+
+@article{gonzalez2023cognitive,
+  title        = {{Cognitive liberty and the psychedelic humanities}},
+  author       = {González, Osiris and Noorani, Tehseen and Davis, Oliver},
+  journal      = {Frontiers in Psychology},
+  year         = {2023},
+  url          = {https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2023.1135565/full}
+}
+
+@article{wu2023coke,
+  title        = {{COKE: A Cognitive Knowledge Graph for Machine Theory of Mind}},
+  author       = {Wu, Jincenzi and Chen, Zhuang and Deng, Jiawen and Sabour, Sahand and Huang, Minlie},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2305.13690}
+}
+
+@inproceedings{li2022composing,
+  title        = {{Composing Ensembles of Pre-trained Models via Iterative Consensus}},
+  author       = {Li, Shuang and Tenenbaum, Joshua B and Torralba, Antonio and Mordatch, Igor},
+  booktitle    = {ICLR},
+  year         = {2022},
+  url          = {https://openreview.net/forum?id=LLWjAtvS-pE}
+}
+
+@article{amodei2016concrete,
+  title        = {{Concrete Problems in AI Safety}},
+  author       = {Amodei, Dario and Olah, Chris and Steinhardt, Jacob and Christiano, Paul and others},
+  journal      = {arXiv preprint},
+  year         = {2016},
+  url          = {https://arxiv.org/abs/1606.06565}
+}
+
+@article{turner2020conservative,
+  title        = {{Conservative Agency}},
+  author       = {Turner, Alexander Matt and Hadfield-Menell, Dylan and Tadepalli, Prasad},
+  journal      = {arXiv preprint},
+  year         = {2020},
+  url          = {https://arxiv.org/abs/2002.10525}
+}
+
+@article{ali2023constructing,
+  title        = {{Constructing Dreams using Generative AI}},
+  author       = {Ali, Safinah and Dipaola, Daniella and Williams, Randi and Ravi, Prerna and Breazeal, Cynthia},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2305.12013}
+}
+
+@article{sag2023copyright,
+  title        = {{Copyright Safety for Generative AI}},
+  author       = {Sag, Matthew J.},
+  journal      = {Social Science Research Network},
+  year         = {2023},
+  url          = {https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4438593}
+}
+
+@article{agarwal2025cosmos,
+  title        = {{Cosmos World Foundation Model Platform for Physical AI}},
+  author       = {Agarwal, Niket and Ali, Arslan and Bala, Maciej and Balaji, Yogesh and Barker, Erik and others},
+  journal      = {arXiv preprint},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2501.03575}
+}
+
+@article{ren2025cosmos,
+  title        = {{Cosmos-Drive-Dreams: Scalable Synthetic Driving Data Generation with World Foundation Models}},
+  author       = {Ren, Xuanchi and Lu, Yifan and Cao, Tianshi and Gao, Ruiyuan and Huang, Shengyu and others},
+  journal      = {arXiv preprint},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2502.01246}
+}
+
+@article{abu2025cosmos,
+  title        = {{Cosmos-Transfer1: Conditional World Generation with Adaptive Multimodal Control}},
+  author       = {Abu Alhaija, Hassan and Alvarez, Jose M. and Bala, Maciej and Cai, Tiffany and Cao, Tianshi and others},
+  journal      = {arXiv preprint},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2501.03583}
+}
+
+@article{qian2023creator,
+  title        = {{CREATOR: Disentangling Abstract and Concrete Reasonings of Large Language Models through Tool Creation}},
+  author       = {Qian, Cheng and Han, Chi and Fung, Yi R and Qin, Yujia and Liu, Zhiyuan and others},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2305.14318}
+}
+
+@article{guo2025ctrl,
+  title        = {{Ctrl-World: A Controllable Generative World Model for Robot Manipulation}},
+  author       = {Guo, Yanjiang and Shi, L. and Chen, Jianyu and Finn, Chelsea},
+  journal      = {arXiv preprint},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2502.17234}
+}
+
+@inproceedings{wu2022daydreamer,
+  title        = {{DayDreamer: World Models for Physical Robot Learning}},
+  author       = {Wu, Philipp and Escontrela, Alejandro and Hafner, Danijar and Goldberg, Ken and Abbeel, Pieter},
+  booktitle    = {Conference on Robot Learning (CoRL)},
+  year         = {2022},
+  url          = {https://proceedings.mlr.press/v205/wu23a.html}
+}
+
+@article{khot2022decomposed,
+  title        = {{Decomposed Prompting: A Modular Approach for Solving Complex Tasks}},
+  author       = {Khot, Tushar and Trivedi, Harsh and Finlayson, Matthew and Fu, Yao and Richardson, Kyle and others},
+  journal      = {arXiv preprint},
+  year         = {2022},
+  url          = {https://arxiv.org/abs/2210.02406}
+}
+
+@article{sordoni2023deep,
+  title        = {{Deep Language Networks: Joint Prompt Training of Stacked LLMs using Variational Inference}},
+  author       = {Sordoni, Alessandro and Yuan, Xingdi and Côté, Marc-Alexandre and Pereira, Matheus and Trischler, Adam and others},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2306.12509}
+}
+
+@article{chen2025deepverse,
+  title        = {{DeepVerse: 4D Autoregressive Video Generation as a World Model}},
+  author       = {Chen, Junyi and Zhu, Haoyi and He, Xianglong and Wang, Yifan and Zhou, Jianjun and others},
+  journal      = {arXiv preprint},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2502.16840}
+}
+
+@inproceedings{du2023demofusion,
+  title        = {{DemoFusion: Democratising High-Resolution Image Generation With No $$$}},
+  author       = {Du, Ruoyi and Chang, Dongliang and Hospedales, Timothy M. and Song, Yi-Zhe and Ma, Zhanyu},
+  booktitle    = {CVPR},
+  year         = {2023},
+  url          = {https://openaccess.thecvf.com/content/CVPR2023/html/Du_DemoFusion_Democratising_High-Resolution_Image_Generation_With_No___CVPR_2023_paper.html}
+}
+
+@inproceedings{liu2021design,
+  title        = {{Design Guidelines for Prompt Engineering Text-to-Image Generative Models}},
+  author       = {Liu, Vivian and Chilton, Lydia B.},
+  booktitle    = {CHI},
+  year         = {2021},
+  url          = {https://dl.acm.org/doi/10.1145/3411764.3445779}
+}
+
+@article{friston2022designing,
+  title        = {{Designing Ecosystems of Intelligence from First Principles}},
+  author       = {Friston, Karl J and Ramstead, Maxwell J D and Kiefer, Alex B and Tschantz, Alexander and Buckley, Christopher L and others},
+  journal      = {arXiv preprint},
+  year         = {2022},
+  url          = {https://arxiv.org/abs/2212.01369}
+}
+
+@article{zhang2022differentiable,
+  title        = {{Differentiable Prompt Makes Pre-trained Language Models Better Few-Shot Learners}},
+  author       = {Zhang, Ningyu and Li, Luoqiu and Chen, Xiang and Deng, Shumin and Bi, Zhen and others},
+  journal      = {arXiv preprint},
+  year         = {2022},
+  url          = {https://arxiv.org/abs/2108.13161}
+}
+
+@inproceedings{wang2022diffusiondb,
+  title        = {{DiffusionDB: A Large-scale Prompt Gallery Dataset for Text-to-Image Generative Models}},
+  author       = {Wang, Zijie J. and Montoya, Evan and Munechika, David and Yang, Haoyang and Hoover, Benjamin and others},
+  booktitle    = {ACL},
+  year         = {2022},
+  url          = {https://aclanthology.org/2022.acl-long.567/}
+}
+
+@article{casacuberta2025disembodied,
+  title        = {{Disembodied creativity in generative AI: prima facie challenges and limitations of prompting in creative practice}},
+  author       = {Casacuberta, D. and Guersenzvaig, A.},
+  journal      = {Frontiers in Artificial Intelligence},
+  year         = {2025},
+  url          = {https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2025.1541606/full}
+}
+
+@inproceedings{barcellona2024dream,
+  title        = {{Dream to Manipulate: Compositional World Models Empowering Robot Imitation Learning with Imagination}},
+  author       = {Barcellona, Leonardo and Zadaianchuk, Andrii and Allegro, Davide and Papa, Samuele and Ghidoni, S. and others},
+  booktitle    = {ICLR},
+  year         = {2024},
+  url          = {https://openreview.net/forum?id=6eRjLD1CyX}
+}
+
+@inproceedings{zhao2025drivedreamer2,
+  title        = {{DriveDreamer-2: LLM-Enhanced World Models for Diverse Driving Video Generation}},
+  author       = {Zhao, Guosheng and Wang, Xiaofeng and Zhu, Zheng and Chen, Xinze and Huang, Guan and others},
+  booktitle    = {AAAI Conference on Artificial Intelligence},
+  year         = {2025},
+  url          = {https://ojs.aaai.org/index.php/AAAI/article/view/32644}
+}
+
+@article{wang2023drivedreamer,
+  title        = {{DriveDreamer: Towards Real-world-driven World Models for Autonomous Driving}},
+  author       = {Wang, Xiaofeng and Zhu, Zheng Hua and Huang, Guan and Chen, Xinze and Lu, Jiwen},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2309.09777}
+}
+
+@inproceedings{zhao2024drivedreamer4d,
+  title        = {{DriveDreamer4D: World Models Are Effective Data Machines for 4D Driving Scene Representation}},
+  author       = {Zhao, Guosheng and Ni, Chaojun and Wang, Xiaofeng and Zhu, Zheng and Zhang, Xueyang and others},
+  booktitle    = {CVPR},
+  year         = {2024},
+  url          = {https://openaccess.thecvf.com/content/CVPR2024/html/Zhao_DriveDreamer4D_World_Models_Are_Effective_Data_Machines_for_4D_Driving_CVPR_2024_paper.html}
+}
+
+@inproceedings{wang2023driving,
+  title        = {{Driving Into the Future: Multiview Visual Forecasting and Planning with World Model for Autonomous Driving}},
+  author       = {Wang, Yu-Quan and He, Jiawei and Fan, Lue and Li, Hongxin and Chen, Yuntao and others},
+  booktitle    = {CVPR},
+  year         = {2023},
+  url          = {https://openaccess.thecvf.com/content/CVPR2023/html/Wang_Driving_Into_the_Future_Multiview_Visual_Forecasting_and_Planning_With_CVPR_2023_paper.html}
+}
+
+@inproceedings{bianchi2022easily,
+  title        = {{Easily Accessible Text-to-Image Generation Amplifies Demographic Stereotypes at Large Scale}},
+  author       = {Bianchi, Federico and Kalluri, Pratyusha and Durmus, Esin and Ladhak, Faisal and Cheng, Myra and others},
+  booktitle    = {FAccT},
+  year         = {2022},
+  url          = {https://dl.acm.org/doi/10.1145/3531146.3533088}
+}
+
+@article{kaebnick2023editors,
+  title        = {{Editors' statement on the responsible use of generative artificial intelligence technologies in scholarly journal publishing}},
+  author       = {Kaebnick, G. and Magnus, D. and Kao, Audiey and Hosseini, Mohammad and Resnik, David B and others},
+  journal      = {Bioethics},
+  year         = {2023},
+  url          = {https://onlinelibrary.wiley.com/doi/10.1111/bioe.13236}
+}
+
+@inproceedings{davis2024fashioning,
+  title        = {{Fashioning Creative Expertise with Generative AI: Graphical Interfaces for Design Space Exploration Better Support Ideation Than Text Prompts}},
+  author       = {Davis, R. and Wambsganss, Thiemo and Jiang, Wei and Kim, K. G. and Käser, Tanja and others},
+  booktitle    = {CHI},
+  year         = {2024},
+  url          = {https://dl.acm.org/doi/10.1145/3613904.3642901}
+}
+
+@article{yu2023federated,
+  title        = {{Federated Foundation Models: Privacy-Preserving and Collaborative Learning for Large Models}},
+  author       = {Yu, Sixing and Muñoz, J Pablo and Jannesari, Ali},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2305.11414}
+}
+
+@article{astolfi2024consistency,
+  title        = {{Consistency-diversity-realism Pareto fronts of conditional image generative models}},
+  author       = {Astolfi, Pietro and Careil, Marlene and Hall, Melissa and Mañas, Oscar and Muckley, Matthew J. and others},
+  journal      = {arXiv preprint},
+  year         = {2024},
+  url          = {https://arxiv.org/abs/2406.14429}
+}
+
+@article{burkhardt2024foundation,
+  title        = {{Foundation models are platform models: Prompting and the political economy of AI}},
+  author       = {Burkhardt, Sarah and Rieder, Bernhard},
+  journal      = {Big Data \& Society},
+  year         = {2024},
+  url          = {https://journals.sagepub.com/doi/full/10.1177/20539517241247844}
+}

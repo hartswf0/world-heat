@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BibTeX Mobile Editor</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-sub: #64748b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0f172a;
+                --card-bg: #1e293b;
+                --text: #f1f5f9;
+                --text-sub: #94a3b8;
+                --border: #334155;
+            }
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 80px; /* Space for FAB */
+        }
+
+        /* Header */
+        header {
+            background: var(--card-bg);
+            padding: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .search-bar {
+            flex: 1;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 10px 15px;
+            border-radius: 20px;
+            color: var(--text);
+            font-size: 16px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        /* List */
+        #list-container {
+            padding: 10px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+            transition: transform 0.1s;
+            cursor: pointer;
+        }
+
+        .card:active { transform: scale(0.98); }
+
+        .card-type {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary);
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.4;
+            margin-bottom: 6px;
+        }
+
+        .card-author {
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-bottom: 4px;
+        }
+
+        .card-meta {
+            font-size: 12px;
+            color: var(--text-sub);
+            display: flex;
+            justify-content: space-between;
+        }
+        .card-status {
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            border: 1px solid transparent;
+        }
+        .card-status.verified {
+            color: var(--success);
+            border-color: rgba(16, 185, 129, 0.5);
+            background: rgba(16, 185, 129, 0.15);
+        }
+        .card-status.unverified {
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.5);
+            background: rgba(239, 68, 68, 0.1);
+        }
+        .card-status.needs-review {
+            color: var(--primary);
+            border-color: rgba(37, 99, 235, 0.5);
+            background: rgba(37, 99, 235, 0.15);
+        }
+        .card-note {
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-top: 6px;
+            font-style: italic;
+        }
+        .card-link {
+            font-size: 12px;
+            color: var(--primary);
+            text-decoration: none;
+            word-break: break-all;
+        }
+
+        .card-note.hint {
+            font-style: normal;
+            color: var(--text-sub);
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+            cursor: pointer;
+            z-index: 100;
+            border: none;
+        }
+
+        .summary-row, .toolbar {
+            max-width: 840px;
+            margin: 0 auto;
+            padding: 8px 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .toolbar {
+            position: sticky;
+            top: 60px;
+            background: var(--bg);
+            z-index: 9;
+            border-bottom: 1px solid var(--border);
+            border-top: 1px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .stats-pill {
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(37, 99, 235, 0.2);
+            margin-right: 6px;
+        }
+
+        .chip-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .chip {
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 12px;
+            background: var(--card-bg);
+            color: var(--text);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: transparent;
+        }
+
+        .detail-panel {
+            max-width: 840px;
+            margin: 12px auto;
+            border-radius: 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 16px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .detail-panel.hidden {
+            display: none;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .detail-columns {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .detail-meta dt {
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            color: var(--text-sub);
+        }
+
+        .detail-meta dd {
+            margin: 0 0 8px;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .detail-raw {
+            background: var(--bg);
+            border-radius: 12px;
+            border: 1px dashed var(--border);
+            padding: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 220px;
+            overflow: auto;
+        }
+
+        .detail-actions {
+            margin-top: 16px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .preview-btn {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.8);
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .card {
+            position: relative;
+        }
+
+        .modal iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        /* Modal / Editor */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg);
+            z-index: 200;
+            flex-direction: column;
+        }
+
+        .modal.open { display: flex; }
+
+        .modal-header {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+        }
+
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .form-group { margin-bottom: 15px; }
+        
+        label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text);
+            font-size: 16px;
+            font-family: inherit;
+        }
+
+        textarea { min-height: 80px; resize: vertical; }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-danger { background: var(--bg); color: var(--danger); border: 1px solid var(--danger); }
+        .btn-copy { background: var(--success); color: white; margin-top: 10px; display: block; width: 100%; }
+
+        /* Raw View Modal */
+        #raw-modal textarea {
+            height: 100%;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+    <div style="font-weight:800;">BibTeX</div>
+    <input type="text" id="search" class="search-bar" placeholder="Search authors, titles...">
+    <button class="icon-btn" onclick="app.showRaw()">📝</button>
+    <button class="icon-btn" onclick="app.exportWithNotes()" title="Export with meta">📁</button>
+</header>
+
+<section class="summary-row">
+    <div>
+        <span class="stats-pill" id="stats-count-pill">0 entries</span>
+        <span class="stats-pill" id="stats-duplicates-pill">No duplicates</span>
+    </div>
+    <div>
+        <span class="stats-pill" id="stats-sources-pill">Sources: 0</span>
+        <span class="stats-pill" id="stats-status-pill">Statuses: 0</span>
+    </div>
+</section>
+<div class="toolbar">
+    <div class="chip-row" id="source-chips"></div>
+    <div class="chip-row" id="status-chips"></div>
+</div>
+
+<div id="detail-panel" class="detail-panel hidden">
+    <div class="detail-header">
+        <div>
+            <small>Detail &amp; Diff</small>
+            <h3 id="detail-title">Tap a card to inspect</h3>
+        </div>
+        <button class="icon-btn" onclick="app.clearDetail()" title="Close detail">✕</button>
+    </div>
+    <div class="detail-columns">
+        <div>
+            <dl class="detail-meta">
+                <dt>Citation Key</dt>
+                <dd id="detail-key">—</dd>
+                <dt>Authors</dt>
+                <dd id="detail-authors">—</dd>
+                <dt>Venue / Journal</dt>
+                <dd id="detail-venue">—</dd>
+                <dt>Year</dt>
+                <dd id="detail-year">—</dd>
+                <dt>Status &amp; Notes</dt>
+                <dd id="detail-status">—</dd>
+                <dt>URLs</dt>
+                <dd id="detail-urls">—</dd>
+                <dt>Sources</dt>
+                <dd id="detail-source">—</dd>
+            </dl>
+        </div>
+        <div class="detail-raw" id="detail-raw"></div>
+    </div>
+    <div class="detail-actions">
+        <button class="btn btn-primary" onclick="app.openDetailUrl()" id="detail-open-url" disabled>Open URL / iframe</button>
+        <button class="btn btn-secondary" onclick="app.copyDetailBib()">Copy BibTeX</button>
+        <button class="btn btn-secondary" onclick="app.showDetailAsBib()">Show raw panel</button>
+    </div>
+</div>
+
+<!-- List Container -->
+<div id="list-container"></div>
+
+<!-- Add Button -->
+<button class="fab" onclick="app.newItem()">+</button>
+
+<!-- Edit Modal -->
+<div id="editor-modal" class="modal">
+    <div class="modal-header">
+        <button class="icon-btn" onclick="app.closeEditor()">Cancel</button>
+        <span style="font-weight:600">Edit Entry</span>
+        <button class="icon-btn" style="color:var(--success)" onclick="app.saveItem()">Save</button>
+    </div>
+    <div class="modal-body">
+        <div class="form-group">
+            <label>Entry Type</label>
+            <select id="inp-type">
+                <option value="article">Article</option>
+                <option value="inproceedings">InProceedings</option>
+                <option value="misc">Misc</option>
+                <option value="book">Book</option>
+                <option value="techreport">TechReport</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Citation Key (ID)</label>
+            <input type="text" id="inp-key" placeholder="ghosh2023person">
+        </div>
+        <div class="form-group">
+            <label>Title</label>
+            <textarea id="inp-title" placeholder="Paper title..."></textarea>
+        </div>
+        <div class="form-group">
+            <label>Author</label>
+            <input type="text" id="inp-author" placeholder="Smith, John and Doe, Jane">
+        </div>
+        <div class="form-group">
+            <label>Year</label>
+            <input type="number" id="inp-year" placeholder="2025">
+        </div>
+        <div class="form-group">
+            <label>Venue (Journal/Booktitle)</label>
+            <input type="text" id="inp-venue" placeholder="Conference or Journal Name">
+        </div>
+        <div class="form-group">
+            <label>URL</label>
+            <input type="url" id="inp-url" placeholder="https://...">
+        </div>
+        <div class="form-group">
+            <label>Status</label>
+            <select id="inp-status">
+                <option value="unverified">Unverified</option>
+                <option value="verified">Verified</option>
+                <option value="needs-review">Needs review</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Notes</label>
+            <textarea id="inp-note" placeholder="Add verification notes or comments..."></textarea>
+        </div>
+        
+        <div class="btn-row">
+            <button class="btn btn-danger" onclick="app.deleteItem()">Delete Entry</button>
+        </div>
+    </div>
+</div>
+
+<!-- Raw Output Modal -->
+<div id="raw-modal" class="modal">
+    <div class="modal-header">
+        <button class="icon-btn" onclick="document.getElementById('raw-modal').classList.remove('open')">Close</button>
+        <span style="font-weight:600">Export / Import</span>
+        <button class="icon-btn" onclick="app.importRaw()">Import</button>
+    </div>
+    <div class="modal-body" style="padding:0;">
+        <textarea id="raw-textarea" style="border:none; height:100%; border-radius:0; padding:15px;"></textarea>
+    </div>
+    <div style="padding: 10px; background: var(--card-bg); border-top: 1px solid var(--border);">
+        <button class="btn btn-primary" onclick="app.copyToClipboard()">Copy to Clipboard</button>
+    </div>
+</div>
+
+<div id="url-modal" class="modal">
+    <div class="modal-header">
+        <button class="icon-btn" onclick="app.closeUrlModal()">Close</button>
+        <span style="font-weight:600" id="url-modal-title">Loading...</span>
+        <button class="icon-btn" onclick="app.openUrlNewWindow()" title="Open in new tab">↗</button>
+    </div>
+    <div class="modal-body" style="padding:0; flex:1; min-height:0;">
+        <iframe id="url-iframe" src=""></iframe>
+    </div>
+</div>
+
+<script>
+/**
+ * Initial Data from User Request
+ */
+const INITIAL_DATA = `
+@inproceedings{ghosh2023person,
+  title        = {{'Person' == Light-skinned, Western Man, and Sexualization of Women of Color: Stereotypes in Stable Diffusion}},
+  author       = {Ghosh, Sourojit and Caliskan, Aylin},
+  booktitle    = {Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  year         = {2023},
+  url          = {https://aclanthology.org/2023.emnlp-main.415/}
+}
+
+@article{orlowski2025too,
+  title        = {{'Too much alignment; not enough culture': Re-balancing cultural alignment practices in LLMs}},
+  author       = {Orlowski, Eric J. W. and Norhashim, Hakim and Wey, Tristan Koh Ly},
+  journal      = {arXiv preprint},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2502.01079}
+}
+
+@article{meyer2025platform,
+  title        = {{“Platform Realism”. AI Image Synthesis and the Rise of Generic Visual Content}},
+  author       = {Meyer, Roland},
+  journal      = {Transbordeur},
+  year         = {2025},
+  url          = {https://journals.openedition.org/transbordeur/3042}
+}
+
+@inproceedings{liu20223dall,
+  title        = {{3DALL-E: Integrating Text-to-Image AI in 3D Design Workflows}},
+  author       = {Liu, Vivian and Vermeulen, Jo and Fitzmaurice, G. and Matejka, Justin},
+  booktitle    = {Conference on Designing Interactive Systems (DIS)},
+  year         = {2022},
+  url          = {https://dl.acm.org/doi/10.1145/3532106.3533519}
+}
+
+@article{li2025comprehensive,
+  title        = {{A Comprehensive Survey on World Models for Embodied AI}},
+  author       = {Li, Xinqing and He, Xin and Zhang, Le and Liu, Yun},
+  journal      = {arXiv preprint},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2502.06804}
+}
+
+@inproceedings{foka2024framework,
+  title        = {{A Framework for Critical Evaluation of Text-to-Image Models: Integrating Art Historical Analysis, Artistic Exploration, and Critical Prompt Engineering}},
+  author       = {Foka, Amalia},
+  booktitle    = {ECCV Workshops},
+  year         = {2024},
+  url          = {https://link.springer.com/chapter/10.1007/978-3-031-78332-0_11}
+}
+
+@article{reed2022generalist,
+  title        = {{A Generalist Agent}},
+  author       = {Reed, Scott and Żołna, Konrad and Parisotto, Emilio and Colmenarejo, Sergio Gómez and Novikov, Alexander and others},
+  journal      = {arXiv preprint},
+  year         = {2022},
+  url          = {https://arxiv.org/abs/2205.06175}
+}
+
+@article{joublin2023glimpse,
+  title        = {{A Glimpse in ChatGPT Capabilities and its impact for AI research}},
+  author       = {Joublin, Frank and Ceravola, Antonello and Deigmoeller, Joerg and Gienger, Michael and Franzius, Mathias and others},
+  journal      = {arXiv preprint},
+  year         = {2023},
+  url          = {https://arxiv.org/abs/2305.06087}
+}
+
+@article{jin2022knowledge,
+  title        = {{A Knowledge Graph Embedding Toolkit and Benchmark for Representing Multi-source and Heterogeneous Knowledge}},
+  author       = {Jin, Zhuoran and Men, Tianyi and Yuan, Hongbang and He, Zhitao and Sui, Dianbo and others},
+  journal      = {arXiv preprint},
+  year         = {2022},
+  url          = {https://arxiv.org/abs/2211.13445}
+}
+
+@inproceedings{haugsbaken2024new,
+  title        = {{A New AI Literacy For The Algorithmic Age: Prompt Engineering Or Eductional Promptization?}},
+  author       = {Haugsbaken, Halvdan and Hagelia, Marianne},
+  booktitle    = {4th International Conference on Applied Artificial Intelligence (ICAPAI)},
+  year         = {2024},
+  url          = {https://ieeexplore.ieee.org/document/10532612}
+}
+
+@misc{lecun2022path,
+  title        = {{A Path Towards Autonomous Machine Intelligence Version 0.9.2, 2022-06-27}},
+  author       = {LeCun, Yann},
+  year         = {2022},
+  note         = {Courant Institute},
+  url          = {https://openreview.net/forum?id=BZ5a1r-kVsf}
+}
+`;
+
+const EXTRA_BIB_SOURCES = [
+    { path: 'g.txt', label: 'DeepSeek raw export' },
+    { path: 'bibliography_generated.bib', label: 'Generated bibliography' },
+    { path: 'bibliography_final.bib', label: 'Final bibliography' },
+    { path: 'deepseek_bibtex_20260218_b8692d.txt', label: 'DeepSeek canonical' }
+];
+const BUILT_IN_SOURCE_LABEL = 'Curated list';
+const DEFAULT_STATUS_ORDER = ['verified', 'needs-review', 'unverified'];
+
+const app = {
+    data: [],
+    editingId: null,
+    activeSources: new Set(),
+    activeStatuses: new Set(DEFAULT_STATUS_ORDER),
+    sourceList: [],
+    statusList: [],
+    lastFiltered: [],
+    lastQuery: '',
+    detailEntry: null,
+    duplicateIndex: new Map(),
+    currentUrl: '',
+
+    async init() {
+        const base = this.parse(INITIAL_DATA, BUILT_IN_SOURCE_LABEL);
+        const extra = await this.loadExtraBibs();
+        this.data = [...extra, ...base];
+        this.refreshFilters();
+        this.render();
+        document.getElementById('search').addEventListener('input', (e) => this.render(e.target.value));
+    },
+
+    async loadExtraBibs() {
+        const extraEntries = [];
+        for (const source of EXTRA_BIB_SOURCES) {
+            try {
+                const res = await fetch(source.path);
+                if (!res.ok) {
+                    console.warn('Missing source', source.path, res.status);
+                    continue;
+                }
+                const text = await res.text();
+                extraEntries.push(...this.parse(text, source.label));
+            } catch (err) {
+                console.warn('Unable to load', source.path, err);
+            }
+        }
+        return extraEntries;
+    },
+
+    refreshFilters() {
+        this.sourceList = [...new Set(this.data.map(entry => entry.meta.sourceLabel || BUILT_IN_SOURCE_LABEL))];
+        if (!this.activeSources.size) {
+            this.activeSources = new Set(this.sourceList);
+        } else {
+            const still = this.sourceList.filter(label => this.activeSources.has(label));
+            if (!still.length) this.activeSources = new Set(this.sourceList);
+            else this.activeSources = new Set(still);
+        }
+        this.statusList = [...new Set(this.data.map(entry => entry.meta.status || 'unverified'))];
+        for (const status of this.statusList) {
+            if (!this.activeStatuses.has(status)) {
+                this.activeStatuses.add(status);
+            }
+        }
+        this.buildDuplicateIndex();
+    },
+
+    buildDuplicateIndex() {
+        this.duplicateIndex = new Map();
+        this.data.forEach(entry => {
+            const bucket = this.duplicateIndex.get(entry.key) || [];
+            bucket.push(entry);
+            this.duplicateIndex.set(entry.key, bucket);
+        });
+    },
+
+    parse(text, sourceLabel = BUILT_IN_SOURCE_LABEL) {
+        const entries = [];
+        const lines = text.split('\\n');
+        let currentEntry = null;
+        lines.forEach(line => {
+            const trimmed = line.trim();
+            if (!trimmed) {
+                if (currentEntry) currentEntry.rawLines.push(line);
+                return;
+            }
+            if (trimmed.startsWith('@')) {
+                const match = trimmed.match(/@([\w]+)\s*\{\s*([^,]+),/);
+                if (match) {
+                    currentEntry = {
+                        _id: Date.now() + Math.random(),
+                        type: match[1],
+                        key: match[2],
+                        fields: {},
+                        meta: { status: 'unverified', note: '', sourceLabel, confidence: '' },
+                        rawLines: []
+                    };
+                    entries.push(currentEntry);
+                }
+            } else if (currentEntry && trimmed === '}') {
+                currentEntry.meta.raw = [`@${currentEntry.type}{${currentEntry.key},`, ...currentEntry.rawLines, '}'].join('\\n');
+                currentEntry = null;
+            } else if (currentEntry) {
+                currentEntry.rawLines.push(line);
+                const fieldMatch = line.match(/(\w+)\s*=\s*{(.+)},?$/);
+                if (fieldMatch) {
+                    let value = fieldMatch[2].trim();
+                    if (value.startsWith('{') && value.endsWith('}')) {
+                        value = value.slice(1, -1);
+                    }
+                    currentEntry.fields[fieldMatch[1].toLowerCase()] = value;
+                } else {
+                    const altMatch = line.match(/(\w+)\s*=\s*"([^"]*)",?$/);
+                    if (altMatch) {
+                        currentEntry.fields[altMatch[1].toLowerCase()] = altMatch[2];
+                    }
+                }
+            }
+        });
+        return entries;
+    },
+
+    generate(data) {
+        return data.map(entry => {
+            let str = `@${entry.type}{${entry.key},\n`;
+            for (const [key, val] of Object.entries(entry.fields)) {
+                if (!val) continue;
+                let formattedVal = val;
+                if (key === 'title' && !val.startsWith('{')) formattedVal = `{${val}}`;
+                str += `  ${key.padEnd(12)} = {${formattedVal}},\n`;
+            }
+            str = str.replace(/,\n$/, '\n');
+            str += `}`;
+            return str;
+        }).join('\n\n');
+    },
+
+    render(query = '') {
+        this.lastQuery = query;
+        const q = query.toLowerCase();
+        this.renderChips();
+        const container = document.getElementById('list-container');
+        container.innerHTML = '';
+
+        const filtered = this.data.filter(item => {
+            const status = item.meta?.status || 'unverified';
+            const source = item.meta?.sourceLabel || BUILT_IN_SOURCE_LABEL;
+            if (this.activeStatuses.size && !this.activeStatuses.has(status)) return false;
+            if (this.activeSources.size && !this.activeSources.has(source)) return false;
+            if (!q) return true;
+            const note = item.meta?.note?.toLowerCase() || '';
+            return (
+                item.key.toLowerCase().includes(q) ||
+                (item.fields.title && item.fields.title.toLowerCase().includes(q)) ||
+                (item.fields.author && item.fields.author.toLowerCase().includes(q)) ||
+                note.includes(q)
+            );
+        });
+
+        this.lastFiltered = filtered;
+
+        filtered.forEach(item => {
+            const el = document.createElement('div');
+            el.className = 'card';
+            el.onclick = () => this.editItem(item._id);
+
+            const title = item.fields.title || 'Untitled';
+            const author = item.fields.author || 'Unknown author';
+            const venue = item.fields.booktitle || item.fields.journal || item.fields.note || '';
+            const status = item.meta?.status || 'unverified';
+            const noteHtml = item.meta?.note ? `<div class="card-note">${item.meta.note}</div>` : '';
+            const bucket = this.duplicateIndex.get(item.key) || [];
+            const otherSources = bucket.filter(entry => entry._id !== item._id).map(entry => entry.meta.sourceLabel || BUILT_IN_SOURCE_LABEL);
+            const duplicateHtml = otherSources.length ? `<div class="card-note hint">Also recorded in ${[...new Set(otherSources)].join(', ')}</div>` : '';
+
+            el.innerHTML = `
+                <div class="card-type">${item.type}</div>
+                <div class="card-title">${title}</div>
+                <div class="card-author">${author}</div>
+                <div class="card-meta">
+                    <span>${venue}</span>
+                    <span>${item.fields.year || ''}</span>
+                    <span class="card-status ${status}">${status}</span>
+                </div>
+                ${noteHtml}
+                ${duplicateHtml}
+            `;
+            const preview = document.createElement('button');
+            preview.className = 'preview-btn';
+            preview.innerText = '↔';
+            preview.addEventListener('click', (event) => {
+                event.stopPropagation();
+                this.showDetail(item);
+            });
+            el.appendChild(preview);
+            container.appendChild(el);
+        });
+
+        this.updateStats(filtered);
+        if (this.detailEntry && !filtered.includes(this.detailEntry)) {
+            this.clearDetail();
+        }
+    },
+
+    renderChips() {
+        const sourceContainer = document.getElementById('source-chips');
+        const statusContainer = document.getElementById('status-chips');
+        if (sourceContainer) {
+            sourceContainer.innerHTML = '';
+            this.sourceList.forEach(label => {
+                const chip = document.createElement('button');
+                chip.className = `chip${this.activeSources.has(label) ? ' active' : ''}`;
+                chip.innerText = label;
+                chip.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    this.toggleSource(label);
+                });
+                sourceContainer.appendChild(chip);
+            });
+        }
+        if (statusContainer) {
+            statusContainer.innerHTML = '';
+            this.statusList.forEach(status => {
+                const chip = document.createElement('button');
+                chip.className = `chip${this.activeStatuses.has(status) ? ' active' : ''}`;
+                chip.innerText = status;
+                chip.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    this.toggleStatus(status);
+                });
+                statusContainer.appendChild(chip);
+            });
+        }
+    },
+
+    toggleSource(label) {
+        if (this.activeSources.has(label)) {
+            this.activeSources.delete(label);
+        } else {
+            this.activeSources.add(label);
+        }
+        if (!this.activeSources.size) {
+            this.activeSources = new Set(this.sourceList);
+        }
+        this.render(this.lastQuery);
+    },
+
+    toggleStatus(status) {
+        if (this.activeStatuses.has(status)) {
+            this.activeStatuses.delete(status);
+        } else {
+            this.activeStatuses.add(status);
+        }
+        if (!this.activeStatuses.size) {
+            this.activeStatuses = new Set(this.statusList);
+        }
+        this.render(this.lastQuery);
+    },
+
+    updateStats(filtered) {
+        document.getElementById('stats-count-pill').textContent = `${filtered.length} entries`;
+        document.getElementById('stats-sources-pill').textContent = `Sources: ${new Set(filtered.map(item => item.meta.sourceLabel || BUILT_IN_SOURCE_LABEL)).size}`;
+        document.getElementById('stats-status-pill').textContent = `Statuses: ${new Set(filtered.map(item => item.meta.status || 'unverified')).size}`;
+        const dupCount = [...this.duplicateIndex.values()].filter(bucket => bucket.length > 1).length;
+        document.getElementById('stats-duplicates-pill').textContent = dupCount ? `${dupCount} duplicated keys` : 'No duplicates';
+    },
+
+    newItem() {
+        this.editingId = null;
+        document.getElementById('inp-type').value = 'article';
+        document.getElementById('inp-key').value = '';
+        document.getElementById('inp-title').value = '';
+        document.getElementById('inp-author').value = '';
+        document.getElementById('inp-year').value = '';
+        document.getElementById('inp-venue').value = '';
+        document.getElementById('inp-url').value = '';
+        document.getElementById('inp-status').value = 'unverified';
+        document.getElementById('inp-note').value = '';
+        document.getElementById('editor-modal').classList.add('open');
+    },
+
+    editItem(id) {
+        const item = this.data.find(x => x._id === id);
+        if (!item) return;
+        this.editingId = id;
+        document.getElementById('inp-type').value = item.type;
+        document.getElementById('inp-key').value = item.key;
+        document.getElementById('inp-title').value = item.fields.title || '';
+        document.getElementById('inp-author').value = item.fields.author || '';
+        document.getElementById('inp-year').value = item.fields.year || '';
+        document.getElementById('inp-venue').value = item.fields.booktitle || item.fields.journal || '';
+        document.getElementById('inp-url').value = item.fields.url || '';
+        document.getElementById('inp-status').value = item.meta?.status || 'unverified';
+        document.getElementById('inp-note').value = item.meta?.note || '';
+        document.getElementById('editor-modal').classList.add('open');
+    },
+
+    saveItem() {
+        const type = document.getElementById('inp-type').value;
+        const key = document.getElementById('inp-key').value.trim();
+        const title = document.getElementById('inp-title').value.trim();
+        const author = document.getElementById('inp-author').value.trim();
+        const year = document.getElementById('inp-year').value.trim();
+        const venue = document.getElementById('inp-venue').value.trim();
+        const url = document.getElementById('inp-url').value.trim();
+        const status = document.getElementById('inp-status').value;
+        const note = document.getElementById('inp-note').value.trim();
+
+        if (!key) {
+            alert('Citation Key is required');
+            return;
+        }
+
+        if (this.editingId) {
+            const item = this.data.find(x => x._id === this.editingId);
+            if (!item) return;
+            item.type = type;
+            item.key = key;
+            item.fields.title = title;
+            item.fields.author = author;
+            item.fields.year = year;
+            item.fields.url = url;
+            if (type === 'article') {
+                item.fields.journal = venue;
+                delete item.fields.booktitle;
+            } else {
+                item.fields.booktitle = venue;
+                delete item.fields.journal;
+            }
+            item.meta.status = status;
+            item.meta.note = note;
+        } else {
+            const newItem = {
+                _id: Date.now(),
+                type,
+                key,
+                fields: {
+                    title,
+                    author,
+                    year,
+                    url
+                },
+                meta: {
+                    status,
+                    note,
+                    sourceLabel: BUILT_IN_SOURCE_LABEL,
+                    confidence: ''
+                }
+            };
+            if (type === 'article') newItem.fields.journal = venue;
+            else newItem.fields.booktitle = venue;
+            this.data.unshift(newItem);
+        }
+        this.refreshFilters();
+        this.render(this.lastQuery);
+        this.closeEditor();
+    },
+
+    deleteItem() {
+        if (!this.editingId || !confirm('Delete this entry?')) return;
+        this.data = this.data.filter(x => x._id !== this.editingId);
+        this.editingId = null;
+        this.refreshFilters();
+        this.render(this.lastQuery);
+        this.closeEditor();
+    },
+
+    closeEditor() {
+        document.getElementById('editor-modal').classList.remove('open');
+    },
+
+    showRaw() {
+        const payload = this.lastFiltered.length ? this.lastFiltered : this.data;
+        document.getElementById('raw-textarea').value = this.generate(payload);
+        document.getElementById('raw-modal').classList.add('open');
+    },
+
+    importRaw() {
+        const text = document.getElementById('raw-textarea').value;
+        if (confirm('This will overwrite the current list. Continue?')) {
+            this.data = this.parse(text, BUILT_IN_SOURCE_LABEL);
+            this.refreshFilters();
+            this.render();
+            document.getElementById('raw-modal').classList.remove('open');
+        }
+    },
+
+    copyToClipboard() {
+        const text = document.getElementById('raw-textarea').value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied to clipboard');
+            }).catch(() => {
+                alert('Copy failed');
+            });
+        } else {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            alert('Copied to clipboard');
+        }
+    },
+
+    showDetail(item) {
+        this.detailEntry = item;
+        document.getElementById('detail-panel').classList.remove('hidden');
+        document.getElementById('detail-title').textContent = item.fields.title || 'Untitled';
+        document.getElementById('detail-key').textContent = item.key;
+        document.getElementById('detail-authors').textContent = item.fields.author || 'Unknown author';
+        document.getElementById('detail-venue').textContent = item.fields.booktitle || item.fields.journal || 'No venue';
+        document.getElementById('detail-year').textContent = item.fields.year || '—';
+        const statusText = item.meta?.status || 'unverified';
+        document.getElementById('detail-status').textContent = `${statusText}${item.meta?.note ? ` — ${item.meta.note}` : ''}`;
+        const bucket = this.duplicateIndex.get(item.key) || [];
+        const sources = [...new Set(bucket.map(entry => entry.meta.sourceLabel || BUILT_IN_SOURCE_LABEL))];
+        document.getElementById('detail-source').textContent = sources.join(', ');
+        const urls = this.getEntryUrls(item);
+        const urlContainer = document.getElementById('detail-urls');
+        urlContainer.innerHTML = '';
+        if (urls.length) {
+            urls.forEach((url, index) => {
+                const link = document.createElement('a');
+                link.href = '#';
+                link.className = 'card-link';
+                link.innerText = url;
+                link.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    this.openUrlModal(url, item.fields.title || item.key);
+                });
+                urlContainer.appendChild(link);
+                if (index < urls.length - 1) {
+                    urlContainer.appendChild(document.createElement('br'));
+                }
+            });
+        } else {
+            urlContainer.textContent = 'No URL';
+        }
+        document.getElementById('detail-raw').textContent = this.generate([item]);
+        const openBtn = document.getElementById('detail-open-url');
+        openBtn.disabled = !urls.length;
+        this.currentUrl = urls[0] || '';
+    },
+
+    clearDetail() {
+        this.detailEntry = null;
+        document.getElementById('detail-panel').classList.add('hidden');
+    },
+
+    openDetailUrl() {
+        if (!this.detailEntry) return;
+        const urls = this.getEntryUrls(this.detailEntry);
+        if (!urls.length) {
+            alert('No URL found for this entry');
+            return;
+        }
+        this.openUrlModal(urls[0], this.detailEntry.fields.title || this.detailEntry.key);
+    },
+
+    openUrlModal(url, label) {
+        this.currentUrl = url;
+        const iframe = document.getElementById('url-iframe');
+        iframe.src = url;
+        document.getElementById('url-modal-title').textContent = label || url;
+        document.getElementById('url-modal').classList.add('open');
+    },
+
+    closeUrlModal() {
+        document.getElementById('url-modal').classList.remove('open');
+        document.getElementById('url-iframe').src = 'about:blank';
+    },
+
+    openUrlNewWindow() {
+        if (this.currentUrl) {
+            window.open(this.currentUrl, '_blank', 'noreferrer');
+        }
+    },
+
+    copyDetailBib() {
+        if (!this.detailEntry) return;
+        const text = this.generate([this.detailEntry]);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => alert('Copied entry BibTeX'));
+        } else {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            alert('Copied entry BibTeX');
+        }
+    },
+
+    showDetailAsBib() {
+        if (!this.detailEntry) return;
+        document.getElementById('raw-textarea').value = this.generate([this.detailEntry]);
+        document.getElementById('raw-modal').classList.add('open');
+    },
+
+    getEntryUrls(entry) {
+        const urlField = entry.fields.url || '';
+        return urlField
+            .split(/\s+/)
+            .map(token => token.trim())
+            .filter(token => token.startsWith('http'));
+    },
+
+    exportWithNotes() {
+        const payload = this.lastFiltered.length ? this.lastFiltered : this.data;
+        const output = payload.map(entry => {
+            const note = entry.meta?.note || '';
+            const status = entry.meta?.status || 'unverified';
+            const source = entry.meta?.sourceLabel || BUILT_IN_SOURCE_LABEL;
+            const raw = this.generate([entry]);
+            return `${raw}
+% status: ${status}
+% note: ${note || '—'}
+% source: ${source}`;
+        }).join('\\n\\n');
+        const blob = new Blob([output], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'bibliography-export.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+};
+// Initialize
+app.init();
+</script>
+
+</body>
+</html>
